@@ -3,7 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-export function RoutePlaceholder({ title, children }) {
+export function RoutePlaceholder({ title, children, details }) {
   return (
     <section className="page-container py-14 sm:py-20" aria-labelledby="page-title">
       <Badge>Coming soon</Badge>
@@ -13,6 +13,7 @@ export function RoutePlaceholder({ title, children }) {
       <p className="mt-4 max-w-[48ch] leading-relaxed text-muted-foreground">
         {children}
       </p>
+      {details}
       <Link
         href="/"
         data-slot="button"
