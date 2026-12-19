@@ -1,4 +1,7 @@
 import { Inter } from "next/font/google";
+import { cookies } from "next/headers";
+import { THEME_COOKIE } from "@/lib/theme";
+import { ThemeProvider } from "@/providers/theme-provider";
 import { ToastProvider } from "@/providers/toast-provider";
 import "./globals.css";
 
@@ -17,15 +20,19 @@ export const metadata = {
   icons: { icon: { url: "/brand/mark.svg", type: "image/svg+xml" } },
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  const theme = (await cookies()).get(THEME_COOKIE)?.value === "dark" ? "dark" : "light";
+
   return (
     <html
       lang="en"
-      className={`${inter.variable} antialiased`}
+      className={`${inter.variable} antialiased ${theme}`}
     >
       <body className="min-h-screen">
-        {children}
-        <ToastProvider />
+        <ThemeProvider initialTheme={theme}>
+          {children}
+          <ToastProvider />
+        </ThemeProvider>
       </body>
     </html>
   );

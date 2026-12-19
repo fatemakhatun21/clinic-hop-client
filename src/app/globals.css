@@ -28,6 +28,11 @@
   --color-ring: var(--ring);
   --color-illustration: var(--illustration);
   --color-illustration-foreground: var(--illustration-foreground);
+  --color-footer: var(--footer);
+  --color-footer-foreground: var(--footer-foreground);
+  --color-footer-muted: var(--footer-muted);
+  --color-footer-accent: var(--footer-accent);
+  --color-footer-border: var(--footer-border);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -77,6 +82,11 @@
   --radius: 0.625rem;
   --illustration: #0c3533;
   --illustration-foreground: #cff8ee;
+  --footer: #0c3533;
+  --footer-foreground: #f0fdfa;
+  --footer-muted: #b9d7d0;
+  --footer-accent: #99f6e4;
+  --footer-border: #355c57;
   --chart-1: #0f766e;
   --chart-2: #2563eb;
   --chart-3: #92400e;

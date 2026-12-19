@@ -1,7 +1,6 @@
 import Image from "next/image";
 import { ArrowDownRight, CalendarDays, Search, Video } from "lucide-react";
 import { ClinicHopLogo } from "@/components/brand/clinic-hop-logo";
-import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { PreviewForm } from "./preview-form";
@@ -14,18 +13,7 @@ const artworkIcons = [
 
 export function FoundationPreview() {
   return (
-    <>
-      <header className="border-b border-border">
-        <div className="page-container flex min-h-18 items-center justify-between gap-3 py-3">
-          <ClinicHopLogo />
-          <Badge>
-            <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
-            Design preview
-          </Badge>
-        </div>
-      </header>
-
-      <main className="page-container">
+    <div className="page-container">
         <section
           aria-labelledby="preview-title"
           className="grid items-center gap-9 py-10 sm:py-14 lg:grid-cols-[0.92fr_1.08fr] lg:gap-14 lg:py-18"
@@ -84,7 +72,7 @@ export function FoundationPreview() {
           id="try-preview"
           tabIndex={-1}
           aria-labelledby="controls-title"
-          className="scroll-mt-6 border-t border-border pt-7 pb-14 sm:pt-9"
+          className="scroll-mt-24 border-t border-border pt-7 pb-14 sm:pt-9"
         >
           <Card className="grid items-center gap-6 bg-secondary lg:grid-cols-[1fr_1.15fr] lg:gap-12">
             <div>
@@ -98,7 +86,6 @@ export function FoundationPreview() {
             <PreviewForm />
           </Card>
         </section>
-      </main>
-    </>
+    </div>
   );
 }

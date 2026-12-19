@@ -1,8 +1,13 @@
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 
-export function ClinicHopLogo({ variant = "wordmark", className }) {
+export function ClinicHopLogo({
+  variant = "wordmark",
+  tone = "default",
+  className,
+}) {
   const iconOnly = variant === "icon";
+  const inverse = tone === "inverse";
 
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
@@ -15,8 +20,8 @@ export function ClinicHopLogo({ variant = "wordmark", className }) {
         unoptimized
       />
       {!iconOnly && (
-        <span className="text-xl font-semibold tracking-tight text-foreground">
-          Clinic<span className="text-primary">Hop</span>
+        <span className={cn("text-xl font-semibold tracking-tight", inverse ? "text-footer-foreground" : "text-foreground")}>
+          Clinic<span className={inverse ? "text-footer-accent" : "text-primary"}>Hop</span>
         </span>
       )}
     </span>
