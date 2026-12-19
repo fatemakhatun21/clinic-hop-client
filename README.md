@@ -1,6 +1,6 @@
 # ClinicHop Client
 
-The client is the Next.js App Router frontend for ClinicHop. Phase 03 serves the public homepage at `/`. Search and department cards open the specialist directory with the selected filters in the URL. The directory shows those selections while live results are in development.
+The client is the Next.js App Router frontend for ClinicHop. The public homepage links to the specialist directory, clinics and departments, booking guide, About, and Contact pages. The directory keeps filters and sort order in the URL. Individual profile and appointment layouts are ready for the public specialist API, and the Contact form validates locally while ticket delivery is in development.
 
 With a supported Node.js version and npm, run these commands from this directory.
 

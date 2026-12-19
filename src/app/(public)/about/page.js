@@ -1,11 +1,13 @@
-import { RoutePlaceholder } from "@/features/foundation/route-placeholder";
+import { PublicPageIntro } from "@/components/layout/public-page-intro";
+import { AboutClinicHop } from "@/features/about/about-clinichop";
 
 export const metadata = { title: "About ClinicHop" };
 
 export default function Page() {
   return (
-    <RoutePlaceholder title={"About ClinicHop"}>
-      ClinicHop is being developed to help patients find specialists and arrange online or in-person consultations.
-    </RoutePlaceholder>
+    <>
+      <PublicPageIntro title="About ClinicHop" description="An appointment platform for finding specialist care and planning an online or in-person visit." />
+      <AboutClinicHop />
+    </>
   );
 }
