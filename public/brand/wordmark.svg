@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 202 48" role="img" aria-label="ClinicHop">
+  <style>
+    .clinic { fill: #0f172a; }
+    .hop { fill: #0f766e; }
+    @media (prefers-color-scheme: dark) {
+      .clinic { fill: #f1f5f9; }
+      .hop { fill: #5eead4; }
+    }
+  </style>
+  <rect width="48" height="48" rx="12" fill="#0F766E"/>
+  <path d="M24 8.5c-7.1 0-12 5-12 11.3 0 6.7 5.1 11.5 12 18.2 6.9-6.7 12-11.5 12-18.2C36 13.5 31.1 8.5 24 8.5Z" fill="none" stroke="#fff" stroke-width="2.7" stroke-linejoin="round"/>
+  <path d="M24 15v10m-5-5h10" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+  <text x="61" y="34" font-family="Inter, system-ui, sans-serif" font-size="30" font-weight="650" letter-spacing="-1.2"><tspan class="clinic">Clinic</tspan><tspan class="hop">Hop</tspan></text>
+</svg>
