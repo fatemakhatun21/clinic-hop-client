@@ -1,11 +1,12 @@
-import { RoutePlaceholder } from "@/features/foundation/route-placeholder";
+import { AuthPanel } from "@/features/auth/auth-panel";
+import { RegisterForm } from "@/features/auth/register-form";
 
 export const metadata = { title: "Register" };
 
 export default function Page() {
   return (
-    <RoutePlaceholder title={"Register"}>
-      Account registration will be available after authentication is released.
-    </RoutePlaceholder>
+    <AuthPanel title="Create an account" description="Choose a patient or doctor account and enter your profile details." wide>
+      <RegisterForm />
+    </AuthPanel>
   );
 }
