@@ -1,0 +1,66 @@
+"use client";
+
+import { Avatar } from "@base-ui/react/avatar";
+import { Menu } from "@base-ui/react/menu";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { toast } from "sonner";
+import { authClient } from "@/lib/auth-client";
+import { Badge } from "@/components/ui/badge";
+
+const item = "block cursor-pointer rounded-md px-3 py-3 text-sm data-highlighted:bg-accent";
+
+export function AccountMenu({ user, onSelect }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const pending = user.role === "operator" && !user.operatorVerified;
+  const label = { patient: "Patient", operator: "Operator", admin: "Admin" }[user.role];
+
+  async function logout() {
+    setBusy(true);
+    const id = toast.loading("Signing out…");
+    try {
+      const { error } = await authClient.signOut();
+      if (error) throw new Error();
+      onSelect?.();
+      router.replace("/");
+      toast.success("Signed out.", { id });
+    } catch {
+      toast.error("Could not sign out. Please try again.", { id });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Menu.Root>
+      <Menu.Trigger disabled={busy} className="flex cursor-pointer items-center gap-2 rounded-lg p-1 hover:bg-muted">
+        <Avatar.Root className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary">
+          <Avatar.Image src={user.image || undefined} alt="" referrerPolicy="no-referrer" className="size-full object-cover" />
+          <Avatar.Fallback>{user.name.slice(0, 1)}</Avatar.Fallback>
+        </Avatar.Root>
+        <span className="grid justify-items-start gap-0.5 text-sm">
+          <span className="max-w-24 truncate font-semibold">{user.name}</span>
+          <Badge>{label}</Badge>
+        </span>
+      </Menu.Trigger>
+      <Menu.Portal>
+        <Menu.Positioner align="end" sideOffset={8} className="z-[60]">
+          <Menu.Popup className="w-56 rounded-xl border border-border bg-background p-2 text-foreground shadow-panel">
+            {pending && <p className="px-3 py-2 text-xs text-muted-foreground">Awaiting admin approval</p>}
+            {label && (
+              <Menu.LinkItem className={item} onClick={onSelect} render={<Link href={`/dashboard/${user.role}`} />}>
+                {label} dashboard
+              </Menu.LinkItem>
+            )}
+            <Menu.LinkItem className={item} onClick={onSelect} render={<Link href="/profile" />}>
+              Profile settings
+            </Menu.LinkItem>
+            <Menu.Item className={item} onClick={logout}>Log out</Menu.Item>
+          </Menu.Popup>
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.Root>
+  );
+}

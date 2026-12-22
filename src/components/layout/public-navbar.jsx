@@ -1,5 +1,7 @@
 "use client";
 
+import { authClient } from "@/lib/auth-client";
+import { AccountMenu } from "@/features/auth/account-menu";
 import { Dialog } from "@base-ui/react/dialog";
 import { Menu, X } from "lucide-react";
 import Link from "next/link";
@@ -41,7 +43,17 @@ function PublicLinks({ mobile = false, onSelect }) {
   );
 }
 
-function GuestActions({ className, onSelect }) {
+function AccountActions({ className, onSelect }) {
+  const { data, isPending } = authClient.useSession();
+  if (isPending || data?.user) {
+    return (
+      <div className={onSelect ? "mt-5 border-t border-border pt-5" : "hidden xl:block"}>
+        {isPending ? <span role="status" className="text-sm">Loading…</span> :
+          <AccountMenu user={data.user} onSelect={onSelect} />}
+      </div>
+    );
+  }
+
   return (
     <div className={className}>
       <Link
@@ -104,7 +116,7 @@ function MobileNavigation() {
           <nav aria-label="Main navigation">
             <PublicLinks mobile onSelect={closeMenu} />
           </nav>
-          <GuestActions
+          <AccountActions
             className="mt-5 grid grid-cols-2 gap-3 border-t border-border pt-5"
             onSelect={closeMenu}
           />
@@ -126,7 +138,7 @@ export function PublicNavbar() {
         </nav>
         <div className="flex items-center gap-2 justify-self-end">
           <ThemeToggle />
-          <GuestActions className="hidden items-center gap-2 xl:flex" />
+          <AccountActions className="hidden items-center gap-2 xl:flex" />
           <div className="xl:hidden">
             <MobileNavigation />
           </div>

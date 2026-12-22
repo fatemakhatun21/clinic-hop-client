@@ -1,5 +1,6 @@
 "use client";
 
+import { authClient } from "@/lib/auth-client";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { cn } from "@/lib/utils";
@@ -18,11 +19,16 @@ export function RegisterForm() {
   const form = useForm({
     defaultValues: { name: "", email: "", password: "", confirmPassword: "", profileImageUrl: "", role: "" },
   });
-  const { register, resetField, formState: { errors } } = form;
+  const { register, formState: { errors } } = form;
 
-  function clearPasswordFields() {
-    resetField("password");
-    resetField("confirmPassword");
+  function registerAccount({ name, email, password, profileImageUrl, role }) {
+    return authClient.signUp.email({
+      name: name.trim(),
+      email: email.trim(),
+      password,
+      image: profileImageUrl.trim(),
+      requestedRole: role,
+    });
   }
 
   return (
@@ -30,8 +36,7 @@ export function RegisterForm() {
       <AuthForm
         form={form}
         submitLabel="Create account"
-        unavailableMessage="Account creation is currently unavailable."
-        onValidDraft={clearPasswordFields}
+        authenticate={registerAccount}
       >
         <div className="grid gap-4 sm:grid-cols-2">
           <AuthField

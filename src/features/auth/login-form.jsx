@@ -1,5 +1,6 @@
 "use client";
 
+import { authClient } from "@/lib/auth-client";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
@@ -9,15 +10,16 @@ import { validateEmail, validatePassword } from "./auth-validation";
 
 export function LoginForm() {
   const form = useForm({ defaultValues: { email: "", password: "", rememberMe: false } });
-  const { register, resetField, formState: { errors } } = form;
+  const { register, formState: { errors } } = form;
 
   return (
     <>
       <AuthForm
         form={form}
         submitLabel="Sign in"
-        unavailableMessage="Sign-in is currently unavailable."
-        onValidDraft={() => resetField("password")}
+        authenticate={({ email, password, rememberMe }) =>
+          authClient.signIn.email({ email: email.trim(), password, rememberMe })
+        }
       >
         <AuthField
           id="login-email"

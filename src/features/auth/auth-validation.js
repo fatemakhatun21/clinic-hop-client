@@ -13,6 +13,7 @@ export function validateEmail(value) {
 
 export function validatePassword(value) {
   if (!value) return "Enter your password.";
+  if (value.length > 128) return "Use at most 128 characters.";
   return (value.length >= 6 && /[A-Z]/.test(value) && /[a-z]/.test(value)) || PASSWORD_HELP;
 }
 
