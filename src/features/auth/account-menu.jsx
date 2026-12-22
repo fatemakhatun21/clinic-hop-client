@@ -3,7 +3,7 @@
 import { Avatar } from "@base-ui/react/avatar";
 import { Menu } from "@base-ui/react/menu";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
@@ -13,6 +13,7 @@ const item = "block cursor-pointer rounded-md px-3 py-3 text-sm data-highlighted
 
 export function AccountMenu({ user, onSelect }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [busy, setBusy] = useState(false);
   const pending = user.role === "operator" && !user.operatorVerified;
   const label = { patient: "Patient", operator: "Operator", admin: "Admin" }[user.role];
@@ -24,7 +25,8 @@ export function AccountMenu({ user, onSelect }) {
       const { error } = await authClient.signOut();
       if (error) throw new Error();
       onSelect?.();
-      router.replace("/");
+      const protectedPage = pathname === "/profile" || pathname.startsWith("/dashboard/");
+      router.replace(protectedPage ? "/login" : "/");
       toast.success("Signed out.", { id });
     } catch {
       toast.error("Could not sign out. Please try again.", { id });
