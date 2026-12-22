@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
-export function AuthField({ id, label, registration, error, help, type = "text", autoComplete }) {
+export function AuthField({ id, label, registration, error, help, placeholder, type = "text", autoComplete }) {
   const [visible, setVisible] = useState(false);
   const isPassword = type === "password";
   const visibilityLabel = `${visible ? "Hide" : "Show"} ${label.toLowerCase()}`;
@@ -20,6 +20,7 @@ export function AuthField({ id, label, registration, error, help, type = "text",
         <Input
           {...registration}
           id={id}
+          placeholder={placeholder}
           type={isPassword && visible ? "text" : type}
           autoComplete={autoComplete}
           required

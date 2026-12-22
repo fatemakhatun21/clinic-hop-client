@@ -14,10 +14,14 @@ export function AuthForm({ form, submitLabel, unavailableMessage, authenticate, 
 
   async function submit(values) {
     if (!authenticate) return toast.info(unavailableMessage);
-    const id = toast.loading("Signing you in…");
+    const id = toast.loading(values.photo ? "Creating your account…" : "Signing you in…");
     try {
       const { error } = await authenticate(values);
       if (error) {
+        if (error.code === "PHOTO_UPLOAD_FAILED") {
+          toast.error("Check your profile photo and retry.", { id });
+          return;
+        }
         const message = error.code?.startsWith("USER_ALREADY_EXISTS")
           ? "This email is already registered. Try signing in."
           : error.status === 401 ? "Incorrect email or password."
@@ -42,7 +46,7 @@ export function AuthForm({ form, submitLabel, unavailableMessage, authenticate, 
       aria-busy={isSubmitting}
       onSubmit={handleSubmit(submit, (errors) => toast.error(Object.values(errors)[0]?.message))}
     >
-      <fieldset disabled={!isReady || isSubmitting} className="min-w-0 space-y-4">
+      <fieldset disabled={!isReady || isSubmitting} className="min-w-0 space-y-5">
         {children}
         <Button type="submit" disabled={!isReady || isSubmitting} className="w-full">
           {isSubmitting && <LoaderCircle aria-hidden="true" className="motion-safe:animate-spin" />}

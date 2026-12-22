@@ -17,18 +17,12 @@ export function validatePassword(value) {
   return (value.length >= 6 && /[A-Z]/.test(value) && /[a-z]/.test(value)) || PASSWORD_HELP;
 }
 
-export function validateProfileImageUrl(value) {
-  const address = value.trim();
-  if (!address) return "Enter a profile image URL.";
-  if (/^https?:\/\//i.test(address) && !/\s/.test(address)) {
-    try {
-      const url = new URL(address);
-      if ((url.protocol === "https:" || url.protocol === "http:") && url.hostname && !url.username && !url.password) return true;
-    } catch {
-      // Malformed URLs share the same validation message.
-    }
-  }
-  return "Enter a full HTTP or HTTPS image URL.";
+export function validatePhoto(files) {
+  const file = files?.[0];
+  if (!file) return "Choose a profile photo.";
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) return "Choose a JPEG, PNG or WebP photo.";
+  if (!file.size || file.size > 5 * 1024 * 1024) return "Choose a nonempty photo up to 5 MB.";
+  return true;
 }
 
 export function validatePublicRole(value) {

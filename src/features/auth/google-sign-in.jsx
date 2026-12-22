@@ -1,0 +1,46 @@
+"use client";
+
+import { useSearchParams } from "next/navigation";
+import { useState } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { authClient } from "@/lib/auth-client";
+
+export function GoogleSignIn({ registering = false, disabled = false }) {
+  const [pending, setPending] = useState(false);
+  const params = useSearchParams();
+
+  async function continueWithGoogle() {
+    setPending(true);
+    try {
+      const { error } = await authClient.signIn.social({
+        provider: "google",
+        callbackURL: window.location.origin + "/",
+        errorCallbackURL: window.location.origin + "/login",
+      });
+      if (!error) return;
+    } catch {
+      // Keep provider details out of the UI.
+    }
+    setPending(false);
+    toast.error("Could not start Google sign-in. Please try again.");
+  }
+
+  return (
+    <div className="mt-5 border-t border-border pt-5">
+      {params.has("error") && (
+        <p role="alert" className="mb-3 text-sm text-destructive">
+          Google sign-in didn’t finish. If you registered with a password, sign in with it instead.
+        </p>
+      )}
+      <Button type="button" variant="outline" className="w-full" disabled={pending || disabled} onClick={continueWithGoogle}>
+        {pending ? "Opening Google…" : "Continue with Google"}
+      </Button>
+      {registering && (
+        <p className="mt-2 text-center text-xs text-muted-foreground">
+          New Google accounts start as patients. Doctors and operators should register by email.
+        </p>
+      )}
+    </div>
+  );
+}

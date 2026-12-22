@@ -3,7 +3,7 @@
 import { authClient } from "@/lib/auth-client";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
-import { Button } from "@/components/ui/button";
+import { GoogleSignIn } from "./google-sign-in";
 import { AuthField } from "./auth-field";
 import { AuthForm } from "./auth-form";
 import { validateEmail, validatePassword } from "./auth-validation";
@@ -24,6 +24,7 @@ export function LoginForm() {
         <AuthField
           id="login-email"
           label="Email"
+          placeholder="you@example.com"
           type="email"
           autoComplete="username"
           registration={register("email", { validate: validateEmail })}
@@ -32,6 +33,7 @@ export function LoginForm() {
         <AuthField
           id="login-password"
           label="Password"
+          placeholder="Enter your password"
           type="password"
           autoComplete="current-password"
           registration={register("password", { validate: validatePassword })}
@@ -48,15 +50,7 @@ export function LoginForm() {
         </div>
       </AuthForm>
 
-      <div className="mt-5 border-t border-border pt-5">
-        <div className="grid grid-cols-2 gap-3">
-          <Button type="button" variant="outline" disabled aria-describedby="oauth-status">Google</Button>
-          <Button type="button" variant="outline" disabled aria-describedby="oauth-status">GitHub</Button>
-        </div>
-        <p id="oauth-status" className="mt-2 text-center text-xs leading-relaxed text-muted-foreground">
-          Provider sign-in is currently unavailable.
-        </p>
-      </div>
+      <GoogleSignIn disabled={form.formState.isSubmitting} />
 
       <p className="mt-5 text-center text-sm text-muted-foreground">
         New to ClinicHop?{" "}
