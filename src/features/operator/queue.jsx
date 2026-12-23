@@ -1,0 +1,150 @@
+import { useState } from "react";
+import { toast } from "sonner";
+import { DocumentDownload } from "@/components/dashboard/document-download";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { request, useResource } from "./api";
+import { LoadState } from "./load-state";
+
+const root = "operator/appointments";
+const time = value => new Date(value).toLocaleString(undefined, {
+  timeZone: "Asia/Dhaka", dateStyle: "medium", timeStyle: "short",
+});
+
+export function Queue() {
+  const [view, setView] = useState("open");
+  const [page, setPage] = useState(1);
+  const { data, error, reload } = useResource(root + "?view=" + view + "&page=" + page);
+  return (
+    <>
+      <div className="flex flex-wrap gap-2">
+        {["open", "history"].map(value => (
+          <Button key={value} variant={view === value ? "default" : "outline"} aria-pressed={view === value}
+            onClick={() => { setView(value); setPage(1); }}>{value === "open" ? "Open visits" : "History"}</Button>
+        ))}
+      </div>
+      {!data ? <LoadState error={error} reload={reload} /> : <>
+        {!data.items.length && <Card>No appointments in this view.</Card>}
+        {data.items.map(item => <Visit key={item._id} visit={item} reload={reload} />)}
+        {(data.more || page > 1) && <div className="flex justify-between">
+          <Button variant="outline" disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</Button>
+          <Button variant="outline" disabled={!data.more} onClick={() => setPage(page + 1)}>Next</Button>
+        </div>}
+      </>}
+    </>
+  );
+}
+
+function Visit({ visit, reload }) {
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const path = root + "/" + visit._id;
+  async function act(action) {
+    setBusy(true);
+    try {
+      await request(path, "PATCH", { action });
+      toast.success("Appointment updated.");
+      reload();
+    } catch (error) {
+      toast.error(error.message);
+      setBusy(false);
+    }
+  }
+  return (
+    <Card className="space-y-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <h2 className="min-w-0 break-words text-lg font-semibold">{visit.patientName || "Patient account unavailable"}</h2>
+        <Badge className="capitalize">{visit.status.replace("_", " ")}</Badge>
+      </div>
+      <p className="break-words text-sm text-muted-foreground">
+        {time(visit.startsAt)} (Dhaka) · {[visit.clinic, visit.mode?.replace("_", " "), visit.attendance || "Attendance unmarked"].filter(Boolean).join(" · ")}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        {visit.status !== "cancelled" && <Button aria-expanded={open} variant="outline" onClick={() => setOpen(!open)}>{open ? "Close visit" : "View visit"}</Button>}
+        {["pending", "confirmed"].includes(visit.status) && <>
+          <Button variant="secondary" disabled={busy || visit.attendance === "present"} onClick={() => act("present")}>Mark present</Button>
+          <Button variant="secondary" disabled={busy || visit.attendance === "absent"} onClick={() => act("absent")}>Mark absent</Button>
+          <Button disabled={busy || visit.attendance !== "present" || (visit.status === "pending" && visit.paymentRequired)}
+            onClick={() => act("start")}>Start consultation</Button>
+        </>}
+        {visit.status === "in_progress" && <Button disabled={busy} onClick={() => act("complete")}>Complete visit</Button>}
+      </div>
+      {visit.status === "pending" && visit.paymentRequired && <p className="text-sm">Awaiting payment confirmation.</p>}
+      {open && <Details visit={visit} path={path} />}
+    </Card>
+  );
+}
+
+function Details({ visit, path }) {
+  const { data, error, reload } = useResource(path);
+  if (!data) return <LoadState error={error} reload={reload} />;
+  return (
+    <div className="space-y-4 break-words border-t border-border pt-4 text-sm">
+      <h3 className="font-semibold">History shared for this visit</h3>
+      <p className="whitespace-pre-wrap">{data.sharedHistory || "No history shared."}</p>
+      <h3 className="font-semibold">Symptom log</h3>
+      {!data.symptomLogs?.length && <p>No symptoms shared.</p>}
+      {data.symptomLogs?.map((entry, index) => <p key={index}>{entry.recordedAt && time(entry.recordedAt) + " · "}{entry.text}</p>)}
+      {["prescription", "notes"].map(type => (
+        <ClinicalDocument key={type} visit={visit} type={type} saved={data.documents?.[type]} />
+      ))}
+    </div>
+  );
+}
+
+function ClinicalDocument({ visit, type, saved }) {
+  const [issued, setIssued] = useState(!!saved?.issuedAt);
+  const [busy, setBusy] = useState(false);
+  const [text, setText] = useState(saved?.text || "");
+  const [confirm, setConfirm] = useState(null);
+  const [hasDraft, setHasDraft] = useState(!!saved?.text && !saved.issuedAt);
+  const title = type === "notes" ? "Consultation notes" : "Prescription";
+  if (!issued && visit.status !== "in_progress") return null;
+  async function save(issue) {
+    setBusy(true);
+    try {
+      const path = root + "/" + visit._id + "/documents/" + type;
+      if (confirm === "discard") {
+        await request(path, "DELETE");
+        setText("");
+        setHasDraft(false);
+        setConfirm(null);
+        toast.success("Draft discarded.");
+        return;
+      }
+      await request(path, "PUT", { text, issue });
+      setHasDraft(!issue);
+      setIssued(issue);
+      toast.success(issue ? "Document issued." : "Draft saved.");
+    } catch (error) {
+      toast.error(error.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <section className="space-y-3 border-t border-border pt-4">
+      <h3 className="font-semibold">{title}</h3>
+      {issued ? <>
+        <p className="whitespace-pre-wrap">{text}</p>
+        <DocumentDownload role="operator" id={visit._id} type={type} />
+      </> : <>
+        <textarea className="w-full rounded-md border border-input bg-background p-3" rows={5} aria-label={title}
+          maxLength={5000} disabled={!!confirm || busy} value={text} onChange={event => setText(event.target.value)} />
+        {confirm && <p>{confirm === "discard" ? "Discard the saved draft and any unsaved edits?" :
+          "Issuing shares this document with the patient permanently. It cannot be edited afterward."}</p>}
+        <div className="flex flex-wrap gap-2">
+          {confirm ? <>
+            <Button variant="outline" disabled={busy} onClick={() => setConfirm(null)}>Go back</Button>
+            <Button disabled={busy} onClick={() => save(true)}>{confirm === "discard" ? "Confirm discard" : "Confirm issue"}</Button>
+          </> : <>
+            <Button variant="outline" disabled={busy || !text.trim()} onClick={() => save(false)}>Save draft</Button>
+            {hasDraft && <Button variant="outline" disabled={busy} onClick={() => setConfirm("discard")}>Discard draft</Button>}
+            <Button disabled={busy || !text.trim()} onClick={() => setConfirm("issue")}>Issue {type}</Button>
+          </>}
+        </div>
+      </>}
+    </section>
+  );
+}

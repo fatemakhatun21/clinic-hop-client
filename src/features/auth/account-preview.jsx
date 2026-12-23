@@ -1,5 +1,6 @@
 "use client";
 
+import { OperatorDashboard } from "@/features/operator/operator-dashboard";
 import { PatientDashboard } from "@/features/patient/patient-dashboard";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -81,11 +82,13 @@ function ProtectedPreview({ user, role, section, refetch }) {
     return <PatientDashboard key={page} page={page} user={user} refetch={refetch} />;
   }
 
-  const pending = role === "operator" && !access.operatorVerified;
+  if (access.role === "operator") {
+    const page = role ? section || "overview" : "profile";
+    return <OperatorDashboard key={page} page={page} />;
+  }
   return (
     <RoutePlaceholder title={role ? role[0].toUpperCase() + role.slice(1) + " dashboard" : "Profile settings"}>
-      {pending ? "Your operator account is awaiting admin approval."
-        : role ? "Dashboard tools are still in development."
+      {role ? "Dashboard tools are still in development."
         : "You’re signed in as " + user.name + ". Profile editing is coming soon."}
     </RoutePlaceholder>
   );

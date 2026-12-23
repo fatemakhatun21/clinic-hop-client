@@ -1,3 +1,4 @@
+import { DocumentDownload } from "@/components/dashboard/document-download";
 import Link from "next/link";
 import { useState } from "react";
 import { CalendarDays, Download, ReceiptText } from "lucide-react";
@@ -64,6 +65,13 @@ export function Appointment({ item, refresh }) {
           <Button variant="outline" onClick={() => setConfirm(true)}>Cancel appointment</Button>
         )}
       </div>
+      {item.documents && (
+        <div className="flex flex-wrap gap-2">
+          {["notes", "prescription"].map(type => item.documents[type]?.issuedAt && (
+            <DocumentDownload key={type} role="patient" type={type} id={item._id} />
+          ))}
+        </div>
+      )}
       {confirm && (
         <div className="rounded-lg bg-muted p-4" role="group" aria-label="Confirm cancellation">
           <p className="mb-3 text-sm">Cancel this appointment? This cannot be undone.</p>
