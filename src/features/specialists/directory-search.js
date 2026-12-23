@@ -54,7 +54,7 @@ export function directoryPageHref(filters, page) {
   const query = new URLSearchParams();
   for (const key of ["name", "specialty", "city", "minFee", "maxFee", "sort"]) {
     const value = filters[key];
-    if (value !== null && value !== "" && (key !== "sort" || value !== "relevance")) {
+    if (value != null && value !== "" && (key !== "sort" || value !== "relevance")) {
       query.set(key, value);
     }
   }

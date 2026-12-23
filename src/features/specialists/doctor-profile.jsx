@@ -36,6 +36,7 @@ export function DoctorProfile({ doctor, slots = [] }) {
               <p className="mt-1 text-muted-foreground">{specialty}</p>
             </div>
           </div>
+          {doctor.bio && <p className="mt-5 wrap-anywhere text-sm leading-relaxed">{doctor.bio}</p>}
           <dl className="mt-6 grid gap-4 border-t border-border pt-5 sm:grid-cols-2">
             {facts.map(({ label, value }) => (
               <div key={label} className="min-w-0 wrap-break-word">

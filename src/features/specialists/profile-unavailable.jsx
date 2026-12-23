@@ -8,7 +8,7 @@ export function ProfileUnavailable({ missing = false }) {
     <>
       <PublicPageIntro
         title={missing ? "Specialist not found" : "Specialist profile unavailable"}
-        description={missing ? "This profile link may have changed. You can return to the directory to look for other specialists." : "Profile details and appointment availability will appear when the specialist directory is connected."}
+        description={missing ? "This profile link may have changed. You can return to the directory to look for other specialists." : "Unable to load this profile. Please try again later."}
       />
       <div className="page-container py-8">
         <Link href={DIRECTORY_PATH} data-slot="button" className={buttonVariants()}>Back to specialists</Link>

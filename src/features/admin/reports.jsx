@@ -34,6 +34,7 @@ export function Record({ row }) {
       <p>{row.verifiedAt ? "Verified " + date(row.verifiedAt) : "No verification timestamp"}</p>
     </> : <>
       <p>{date(row.startsAt)} · {row.specialty} {row.clinic}</p>
+      {row.paymentStatus && <p className="capitalize">{row.paymentStatus}{row.status === "pending" && row.holdExpiresAt && " · Held until " + date(row.holdExpiresAt)}</p>}
       <p>Patient · {row.patient?.name} {row.patient?.email || row.patientId}</p>
       <p>Specialist ID · {row.doctorId}</p>
     </>}

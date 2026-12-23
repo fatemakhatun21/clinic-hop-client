@@ -40,7 +40,7 @@ export function FeaturedSpecialists({ doctors = [], isLoading = false, error = f
           <div>
             <h3 className="font-semibold">No featured specialists yet</h3>
             <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-              Verified profiles will appear here when the specialist directory is connected.
+              Verified specialists appear here once patients rate completed visits.
             </p>
           </div>
         </Card>

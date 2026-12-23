@@ -70,7 +70,7 @@ function Visit({ visit, reload }) {
         </>}
         {visit.status === "in_progress" && <Button disabled={busy} onClick={() => act("complete")}>Complete visit</Button>}
       </div>
-      {visit.status === "pending" && visit.paymentRequired && <p className="text-sm">Awaiting payment confirmation.</p>}
+      {visit.status === "pending" && visit.paymentRequired && <p className="text-sm">Unpaid · Awaiting payment confirmation.{visit.holdExpiresAt && " Held until " + new Date(visit.holdExpiresAt).toLocaleString()}</p>}
       {open && <Details visit={visit} path={path} />}
     </Card>
   );

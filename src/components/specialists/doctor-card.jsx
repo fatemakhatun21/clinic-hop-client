@@ -26,6 +26,7 @@ export function DoctorCard({ doctor }) {
             {location}
           </p>
         )}
+        {doctor.consultationFee && <p className="mt-3 text-sm font-medium">{doctor.consultationFee}</p>}
         {Number.isFinite(rating) && <p className="mt-3 text-sm font-medium">Patient rating {rating} out of 5</p>}
       </div>
       {profileHref && (

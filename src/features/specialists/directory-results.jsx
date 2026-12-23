@@ -58,7 +58,7 @@ export function DirectoryResults({ result, filters }) {
               {ready ? "No matching specialists" : status === "invalid" ? "Check your fee range" : "Directory data is currently unavailable"}
             </h3>
             <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-              {ready ? "Try adjusting your search or clearing the filters." : status === "invalid" ? "Update the minimum or maximum fee and apply your filters again." : "Live profiles and result counts will appear when the directory is connected."}
+              {ready ? "Try adjusting your search or clearing the filters." : status === "invalid" ? "Update the minimum or maximum fee and apply your filters again." : "Please apply your filters again or try later."}
             </p>
           </div>
         </Card>

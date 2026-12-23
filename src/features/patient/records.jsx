@@ -59,6 +59,9 @@ export function Appointment({ item, refresh }) {
         <div className="min-w-0 space-y-1 break-words">
           <div className="flex flex-wrap items-center gap-2"><h3 className="font-semibold">{item.doctorName}</h3><Status value={item.status} /></div>
           <p className="text-sm">{date(item.startsAt)}</p>
+          {item.paymentStatus && <p className="text-sm capitalize">{item.paymentStatus} · {item.currency} {(item.feeMinor / 100).toFixed(2)}</p>}
+          {item.status === "pending" && item.holdExpiresAt && <p className="text-sm">Held until {date(item.holdExpiresAt)}</p>}
+          {item.cancellationReason === "expired" && <p className="text-sm">Reservation expired</p>}
           <p className="text-sm text-muted-foreground">{[item.specialty, item.mode, item.clinic].filter(Boolean).join(" · ")}</p>
         </div>
         {item.status === "pending" && !confirm && (
