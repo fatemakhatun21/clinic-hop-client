@@ -1,0 +1,115 @@
+import Link from "next/link";
+import { useState } from "react";
+import { CalendarDays, Download, ReceiptText } from "lucide-react";
+import { toast } from "sonner";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { authenticatedFetch } from "@/lib/authenticated-fetch";
+
+function date(value) {
+  return new Date(value).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+}
+
+function Status({ value }) {
+  const styles = {
+    pending: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
+    confirmed: "bg-blue-100 text-blue-900 dark:bg-blue-950 dark:text-blue-200",
+    cancelled: "bg-muted text-muted-foreground",
+    failed: "bg-destructive/10 text-destructive",
+  };
+  return <Badge className={styles[value]}>{value[0].toUpperCase() + value.slice(1).replace("_", " ")}</Badge>;
+}
+
+export function Empty({ payments, view }) {
+  const Icon = payments ? ReceiptText : CalendarDays;
+  const filter = view && view !== "all" ? view + " " : "";
+  return (
+    <div className="flex flex-col items-center gap-3 py-9 text-center">
+      <Icon className="size-7 text-primary" aria-hidden />
+      <p className="text-sm text-muted-foreground">{payments ? "Your payment history will appear here." : "No " + filter + "appointments."}</p>
+      {!payments && ["all", "upcoming"].includes(view) && (
+        <Link className="text-sm font-semibold text-primary hover:underline" href="/specialists">Find a specialist</Link>
+      )}
+    </div>
+  );
+}
+
+export function Appointment({ item, refresh }) {
+  const [confirm, setConfirm] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  async function cancel() {
+    setBusy(true);
+    try {
+      const response = await authenticatedFetch("/api/patient/appointments/" + item._id + "/cancel", { method: "PATCH" });
+      if (response.status === 409) toast.error("This appointment is no longer pending.");
+      else if (response.ok) toast.success("Appointment cancelled.");
+      else throw new Error();
+      refresh();
+    } catch {
+      toast.error("Could not cancel the appointment. Please try again.");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <article className="space-y-4 py-5">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="min-w-0 space-y-1 break-words">
+          <div className="flex flex-wrap items-center gap-2"><h3 className="font-semibold">{item.doctorName}</h3><Status value={item.status} /></div>
+          <p className="text-sm">{date(item.startsAt)}</p>
+          <p className="text-sm text-muted-foreground">{[item.specialty, item.mode, item.clinic].filter(Boolean).join(" · ")}</p>
+        </div>
+        {item.status === "pending" && !confirm && (
+          <Button variant="outline" onClick={() => setConfirm(true)}>Cancel appointment</Button>
+        )}
+      </div>
+      {confirm && (
+        <div className="rounded-lg bg-muted p-4" role="group" aria-label="Confirm cancellation">
+          <p className="mb-3 text-sm">Cancel this appointment? This cannot be undone.</p>
+          <div className="flex flex-wrap gap-2">
+            <Button disabled={busy} variant="outline" onClick={() => setConfirm(false)}>Keep appointment</Button>
+            <Button disabled={busy} variant="destructive" onClick={cancel}>{busy ? "Cancelling…" : "Yes, cancel"}</Button>
+          </div>
+        </div>
+      )}
+    </article>
+  );
+}
+
+export function Payment({ item }) {
+  const [busy, setBusy] = useState(false);
+  const money = new Intl.NumberFormat(undefined, { style: "currency", currency: item.currency, currencyDisplay: "code" });
+  const amount = item.amountMinor / 10 ** money.resolvedOptions().maximumFractionDigits;
+
+  async function download() {
+    setBusy(true);
+    try {
+      const response = await authenticatedFetch("/api/patient/payments/" + item._id + "/receipt");
+      if (!response.ok || !response.headers.get("content-type")?.includes("application/pdf")) throw new Error();
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(await response.blob());
+      link.download = "ClinicHop-receipt-" + item._id + ".pdf";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+      toast.success("Receipt download started.");
+    } catch {
+      toast.error("Receipt unavailable. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <article className="flex flex-wrap items-center justify-between gap-4 py-5">
+      <div className="min-w-0 space-y-1">
+        <div className="flex flex-wrap items-center gap-2"><h3 className="font-semibold">{money.format(amount)}</h3><Status value={item.status} /></div>
+        <p className="text-sm">{date(item.paidAt || item.createdAt)}</p>
+        <p className="break-all text-xs text-muted-foreground">Transaction {item.transactionId}</p>
+      </div>
+      {item.status === "paid" && (
+        <Button variant="outline" disabled={busy} onClick={download}><Download aria-hidden />{busy ? "Preparing…" : "Download receipt"}</Button>
+      )}
+    </article>
+  );
+}

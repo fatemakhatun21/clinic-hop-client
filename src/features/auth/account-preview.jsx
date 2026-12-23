@@ -1,5 +1,6 @@
 "use client";
 
+import { PatientDashboard } from "@/features/patient/patient-dashboard";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -12,7 +13,7 @@ function LoadingAccount() {
   return <p className="page-container py-14" role="status">Checking account access…</p>;
 }
 
-export function AccountPreview({ role }) {
+export function AccountPreview({ role, section }) {
   const { data, isPending, error, refetch } = authClient.useSession();
   const router = useRouter();
   useEffect(() => {
@@ -21,7 +22,7 @@ export function AccountPreview({ role }) {
 
   if (error) return <AccessError retry={() => refetch()} />;
   if (isPending || !data?.user) return <LoadingAccount />;
-  return <ProtectedPreview key={data.session.id + ":" + role} role={role} user={data.user} />;
+  return <ProtectedPreview key={data.session.id + ":" + role} role={role} user={data.user} section={section} refetch={refetch} />;
 }
 
 function AccessError({ retry }) {
@@ -33,7 +34,7 @@ function AccessError({ retry }) {
   );
 }
 
-function ProtectedPreview({ user, role }) {
+function ProtectedPreview({ user, role, section, refetch }) {
   const router = useRouter();
   const [access, setAccess] = useState(null);
   const [attempt, setAttempt] = useState(0);
@@ -73,6 +74,11 @@ function ProtectedPreview({ user, role }) {
         <Link className="font-medium text-primary underline" href="/">Back to Home</Link>
       </div>
     );
+  }
+
+  if (access.role === "patient") {
+    const page = role ? section || "overview" : "profile";
+    return <PatientDashboard key={page} page={page} user={user} refetch={refetch} />;
   }
 
   const pending = role === "operator" && !access.operatorVerified;

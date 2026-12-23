@@ -39,7 +39,7 @@ export function usePhotoUpload() {
   return { upload, progress, failure, reset: () => setFailure("") };
 }
 
-export function ProfilePhoto({ register, error, upload }) {
+export function ProfilePhoto({ register, error, upload, optional = false, currentImage }) {
   const [preview, setPreview] = useState("");
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
 
@@ -54,16 +54,16 @@ export function ProfilePhoto({ register, error, upload }) {
     <div className="min-w-0">
       <label htmlFor="register-photo" className="mb-1.5 block text-sm font-medium">Profile photo</label>
       <div className="flex items-center gap-3">
-        {preview && <Image unoptimized src={preview} width={52} height={52} alt="Selected profile preview" className="size-13 shrink-0 rounded-full object-cover" />}
+        {(preview || currentImage) && <Image unoptimized referrerPolicy="no-referrer" src={preview || currentImage} width={52} height={52} alt="Selected profile preview" className="size-13 shrink-0 rounded-full object-cover" />}
         <input
           id="register-photo"
           type="file"
-          required
+          required={!optional}
           accept="image/jpeg,image/png,image/webp"
           aria-invalid={Boolean(message)}
           aria-describedby="photo-help photo-status"
           className="min-h-11 w-full min-w-0 cursor-pointer rounded-md border border-input text-sm file:mr-3 file:cursor-pointer file:bg-secondary file:px-3 file:py-3 file:font-medium file:text-foreground"
-          {...register("photo", { validate: validatePhoto, onChange: selectPhoto })}
+          {...register("photo", { validate: (files) => (optional && !files?.length) || validatePhoto(files), onChange: selectPhoto })}
         />
       </div>
       <p id="photo-help" className="mt-2 text-xs text-muted-foreground">

@@ -56,6 +56,11 @@ export function AccountMenu({ user, onSelect }) {
                 {label} dashboard
               </Menu.LinkItem>
             )}
+            {user.role === "patient" && (
+              <Menu.LinkItem className={item} onClick={onSelect} render={<Link href="/dashboard/patient/appointments" />}>
+                My appointments
+              </Menu.LinkItem>
+            )}
             <Menu.LinkItem className={item} onClick={onSelect} render={<Link href="/profile" />}>
               Profile settings
             </Menu.LinkItem>
