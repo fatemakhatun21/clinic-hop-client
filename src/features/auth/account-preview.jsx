@@ -1,5 +1,6 @@
 "use client";
 
+import { AdminDashboard } from "@/features/admin/admin-dashboard";
 import { OperatorDashboard } from "@/features/operator/operator-dashboard";
 import { PatientDashboard } from "@/features/patient/patient-dashboard";
 import Link from "next/link";
@@ -77,6 +78,7 @@ function ProtectedPreview({ user, role, section, refetch }) {
     );
   }
 
+  if (role === "admin" && access.role === "admin") return <AdminDashboard key={section} page={section} actor={user.id} />;
   if (access.role === "patient") {
     const page = role ? section || "overview" : "profile";
     return <PatientDashboard key={page} page={page} user={user} refetch={refetch} />;

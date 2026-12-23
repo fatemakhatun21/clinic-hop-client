@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { departments, DIRECTORY_PATH, directorySorts, MAX_FEE, MAX_SEARCH_LENGTH } from "./directory-search";
+import { DIRECTORY_PATH, directorySorts, MAX_FEE, MAX_SEARCH_LENGTH } from "./directory-search";
 
 function FilterField({ label, name, children }) {
   return (
@@ -30,7 +30,7 @@ function FilterSelect({ name, defaultValue, children }) {
   );
 }
 
-export function DirectoryFilters({ filters, rangeError }) {
+export function DirectoryFilters({ filters, rangeError, departments }) {
   return (
     <Card className="self-start">
       <h2 id="directory-filter-title" className="text-lg font-semibold">Filters</h2>

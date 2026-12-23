@@ -32,8 +32,8 @@ function readFee(value) {
   return amount <= MAX_FEE ? amount : null;
 }
 
-export function readDirectorySearch(params = {}) {
-  const department = departments.find(({ slug }) => slug === searchText(params.department));
+export function readDirectorySearch(params = {}, catalog = departments) {
+  const department = catalog.find(({ slug }) => slug === searchText(params.department));
   const sort = directorySorts.find(({ value }) => value === searchText(params.sort));
   const rawPage = searchText(params.page);
   const page = /^[1-9]\d*$/.test(rawPage) ? Number(rawPage) : 1;

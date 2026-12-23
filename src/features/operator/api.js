@@ -13,7 +13,8 @@ export async function request(path, method = "GET", body, signal) {
       401: "Your session ended. Please sign in again.",
       403: "You don’t have access to this action.",
       404: "This record is no longer available.",
-      409: path.startsWith("slots") ? "The slot overlaps another time or is no longer editable."
+      409: path.startsWith("admin/") ? "Conflict. Check eligibility, duplicate names or changed records and refresh."
+        : path.startsWith("slots") ? "The slot overlaps another time or is no longer editable."
         : "Check attendance, appointment status and any unissued drafts.",
       413: "The files are too large.",
       429: "Too many attempts. Please try again later.",

@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { PublicPageIntro } from "@/components/layout/public-page-intro";
+import { getDepartments } from "@/features/departments/get-departments";
 import { DirectoryFilters } from "@/features/specialists/directory-filters";
 import { DirectoryResults } from "@/features/specialists/directory-results";
 import { directoryPageHref, PAGE_SIZE, readDirectorySearch } from "@/features/specialists/directory-search";
@@ -8,7 +9,8 @@ import { listSpecialists } from "@/features/specialists/specialist-data";
 export const metadata = { title: "Find Specialists" };
 
 export default async function Page({ searchParams }) {
-  const filters = readDirectorySearch(await searchParams);
+  const departments = await getDepartments();
+  const filters = readDirectorySearch(await searchParams, departments);
   const { minFee, maxFee } = filters;
   const rangeError = minFee !== null && maxFee !== null && minFee > maxFee;
   const result = rangeError ? { status: "invalid" } : await listSpecialists(filters);
@@ -25,7 +27,7 @@ export default async function Page({ searchParams }) {
         description="Search by doctor name, specialty, or city. Refine your search by department and consultation fee."
       />
       <div className="page-container home-section grid items-start gap-6 lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] lg:gap-8">
-        <DirectoryFilters key={directoryPageHref(filters, 1)} filters={filters} rangeError={rangeError} />
+        <DirectoryFilters departments={departments} key={directoryPageHref(filters, 1)} filters={filters} rangeError={rangeError} />
         <DirectoryResults result={result} filters={filters} />
       </div>
     </>

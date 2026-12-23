@@ -31,7 +31,7 @@ export function ProfessionalProfile({ profile, reload }) {
   }
   return (
     <Card>
-      <p className="mb-5 text-sm text-muted-foreground">Application status — <strong>{profile.reviewStatus}</strong>.
+      <p className="mb-5 text-sm text-muted-foreground">Application status — <strong>{profile.reviewStatus}</strong>. {profile.reviewReason}
         {profile.verified && " Your approved details remain active while changes are reviewed."}</p>
       <form onSubmit={submit}>
         <fieldset disabled={busy} className="min-w-0 space-y-5">

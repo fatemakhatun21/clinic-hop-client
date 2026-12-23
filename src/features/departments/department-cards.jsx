@@ -1,7 +1,8 @@
 import { ArrowUpRight, Baby, Bone, Brain, HeartPulse, ScanFace, Stethoscope } from "lucide-react";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
-import { departments, DIRECTORY_PATH } from "@/features/specialists/directory-search";
+import { getDepartments } from "./get-departments";
+import { DIRECTORY_PATH } from "@/features/specialists/directory-search";
 
 const departmentIcons = {
   cardiology: HeartPulse,
@@ -12,11 +13,13 @@ const departmentIcons = {
   "general-medicine": Stethoscope,
 };
 
-export function DepartmentCards() {
+export async function DepartmentCards() {
+  const departments = await getDepartments();
+  if (!departments.length) return <p>No active departments.</p>;
   return (
     <ul className="grid auto-rows-fr gap-3 min-[380px]:grid-cols-2 md:grid-cols-3 md:gap-4">
       {departments.map(({ slug, name, description }) => {
-        const Icon = departmentIcons[slug];
+        const Icon = Object.hasOwn(departmentIcons, slug) ? departmentIcons[slug] : Stethoscope;
 
         return (
           <li key={slug}>
