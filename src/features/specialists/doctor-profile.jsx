@@ -1,5 +1,5 @@
-import { ArrowLeft, Stethoscope } from "lucide-react";
-import Image from "next/image";
+import { ArrowLeft } from "lucide-react";
+import { DoctorAvatar } from "@/components/specialists/doctor-avatar";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -23,13 +23,7 @@ export function DoctorProfile({ doctor, slots = [] }) {
       <div className="mt-5 grid items-start gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <Card className="min-w-0 overflow-hidden shadow-panel">
           <div className="-mx-5 -mt-5 flex flex-wrap items-center gap-4 bg-linear-to-br from-secondary to-card p-5 sm:-mx-7 sm:-mt-7 sm:p-7">
-            {profileImage ? (
-              <Image src={profileImage} alt="" width={96} height={96} unoptimized className="size-24 shrink-0 rounded-lg object-cover" />
-            ) : (
-              <span className="grid size-20 shrink-0 place-items-center rounded-3xl bg-primary text-primary-foreground">
-                <Stethoscope aria-hidden="true" className="size-8" />
-              </span>
-            )}
+            <DoctorAvatar image={profileImage} large />
             <div className="min-w-0 wrap-break-word">
               {verified === true && <Badge>Verified specialist</Badge>}
               <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">{name}</h1>

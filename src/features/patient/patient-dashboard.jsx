@@ -7,7 +7,7 @@ import { CalendarDays, CircleCheck, LayoutGrid, ReceiptText, UserRound } from "l
 import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { authenticatedFetch } from "@/lib/authenticated-fetch";
+import { useResource } from "../operator/api";
 import { Appointment, Payment, Empty } from "./records";
 import { ProfileSettings } from "./profile-settings";
 
@@ -24,7 +24,7 @@ export function PatientDashboard({ page, user, refetch }) {
   const [number, setNumber] = useState(1);
   const [version, setVersion] = useState(0);
   const title = navigation.find(item => item.id === page).label;
-  const path = "/api/patient/" + page + "?page=" + number + "&view=" + view;
+  const path = "patient/" + page + "?page=" + number + "&view=" + view;
   return (
     <DashboardLayout title="Patient dashboard" navigation={navigation} current={page}>
       <header>
@@ -46,28 +46,14 @@ export function PatientDashboard({ page, user, refetch }) {
 }
 
 function PatientData({ path, page, view, number, setNumber, refresh, refetch }) {
-  const [data, setData] = useState(null);
+  const { data, error, status } = useResource(path, page !== "profile");
   const router = useRouter();
   useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
-    async function load() {
-      try {
-        const result = await authenticatedFetch(path, { signal });
-        if (signal.aborted) return;
-        if (result.status === 401) return router.replace("/login");
-        if (!result.ok) throw new Error();
-        setData(await result.json());
-      } catch {
-        if (!signal.aborted) setData("error");
-      }
-    }
-    load();
-    return () => controller.abort();
-  }, [path, router]);
+    if (status === 401) router.replace("/login");
+  }, [status, router]);
 
-  if (!data) return <Card role="status" className="motion-safe:animate-pulse">Loading your information…</Card>;
-  if (data === "error") return (
+  if (!data && !error) return <Card role="status" className="motion-safe:animate-pulse">Loading your information…</Card>;
+  if (error) return (
     <Card><p role="alert">We couldn’t load this page.</p><Button className="mt-4" onClick={refresh}>Try again</Button></Card>
   );
   if (page === "profile") return <ProfileSettings profile={data} refetch={refetch} />;

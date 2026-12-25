@@ -37,7 +37,7 @@ function FeeInput({ initial }) {
 }
 
 export function Schedule() {
-  const { data, error, reload } = useResource("slots");
+  const { data, error, reload } = useResource("slots", true);
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 30000);

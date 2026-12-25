@@ -24,7 +24,8 @@ export function RegisterForm() {
   const photoUpload = usePhotoUpload();
 
   async function registerAccount({ name, email, password, photo, role }) {
-    const image = await photoUpload.upload(photo[0]);
+    const image = photo?.length ? await photoUpload.upload(photo[0])
+      : new URL("/brand/avatar.svg", window.location.origin).href;
     if (!image) return { error: { code: "PHOTO_UPLOAD_FAILED" } };
     return authClient.signUp.email({
       name: name.trim(),
@@ -98,7 +99,7 @@ export function RegisterForm() {
           </select>
           {errors.role && <p id="register-role-error" className="mt-1.5 text-sm text-destructive">{errors.role.message}</p>}
         </div>
-        <ProfilePhoto register={register} error={errors.photo} upload={photoUpload} />
+        <ProfilePhoto optional register={register} error={errors.photo} upload={photoUpload} />
       </AuthForm>
       <GoogleSignIn registering disabled={form.formState.isSubmitting} />
       <p className="mt-5 text-center text-sm text-muted-foreground">

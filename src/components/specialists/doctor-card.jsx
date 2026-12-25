@@ -1,4 +1,5 @@
-import { MapPin, Stethoscope } from "lucide-react";
+import { DoctorAvatar } from "./doctor-avatar";
+import { MapPin } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -13,9 +14,7 @@ export function DoctorCard({ doctor, locale = "en" }) {
   return (
     <Card className="flex h-full flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3">
-        <span className="grid size-11 place-items-center rounded-lg bg-accent text-accent-foreground">
-          <Stethoscope aria-hidden="true" className="size-5" />
-        </span>
+        <DoctorAvatar image={doctor.profileImage} />
         {verified === true && <Badge>{bn ? "যাচাইকৃত বিশেষজ্ঞ" : "Verified specialist"}</Badge>}
       </div>
       <div className="min-w-0 wrap-break-word">

@@ -44,11 +44,15 @@ export function OperatorDashboard({ page }) {
 }
 
 function Overview() {
-  const { data, error, reload } = useResource("analytics/operator");
+  const { data, error, reload } = useResource("analytics/operator", true);
   if (!data) return <LoadState error={error} reload={reload} />;
   return (
     <>
-      <div className="grid gap-3 lg:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <Card><p className="text-sm text-muted-foreground">Total Appointments</p>
+          <p className="mt-2 text-2xl font-semibold tabular-nums">{data.totalAppointments}</p>
+          <p className="text-xs text-muted-foreground">All time, including cancellations</p>
+        </Card>
         <Card><p className="text-sm text-muted-foreground">Open appointments</p>
           <Link href={home + "/queue"} className="mt-2 block text-2xl font-semibold text-primary underline">{data.open}</Link>
         </Card>

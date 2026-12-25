@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { ProfilePhoto, usePhotoUpload } from "@/features/auth/profile-photo";
 import { authenticatedFetch } from "@/lib/authenticated-fetch";
 
-export function ProfileSettings({ profile, refetch }) {
+export function ProfileSettings({ profile, refetch, endpoint = "/api/patient/profile" }) {
   const upload = usePhotoUpload();
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({
     defaultValues: { name: profile.name, phone: profile.phone || "", bio: profile.bio || "" },
@@ -19,7 +19,7 @@ export function ProfileSettings({ profile, refetch }) {
         changes.image = await upload.upload(photo[0]);
         if (!changes.image) return;
       }
-      const response = await authenticatedFetch("/api/patient/profile", {
+      const response = await authenticatedFetch(endpoint, {
         method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(changes),
       });
       if (!response.ok) throw new Error();

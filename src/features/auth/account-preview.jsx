@@ -8,7 +8,9 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { authenticatedFetch } from "@/lib/authenticated-fetch";
-import { RoutePlaceholder } from "@/features/foundation/route-placeholder";
+import { ProfileSettings } from "@/features/patient/profile-settings";
+import { useResource } from "@/features/operator/api";
+import { LoadState } from "@/features/operator/load-state";
 import { Button } from "@/components/ui/button";
 
 function LoadingAccount() {
@@ -78,6 +80,7 @@ function ProtectedPreview({ user, role, section, refetch }) {
     );
   }
 
+  if (!role && access.role !== "patient") return <PersonalProfile role={access.role} refetch={refetch} />;
   if (role === "admin" && access.role === "admin") return <AdminDashboard key={section} page={section} actor={user.id} />;
   if (access.role === "patient") {
     const page = role ? section || "overview" : "profile";
@@ -85,13 +88,23 @@ function ProtectedPreview({ user, role, section, refetch }) {
   }
 
   if (access.role === "operator") {
-    const page = role ? section || "overview" : "profile";
-    return <OperatorDashboard key={page} page={page} />;
+    return <OperatorDashboard key={section} page={section || "overview"} />;
   }
+  return <AccessError retry={refetch} />;
+}
+
+function PersonalProfile({ role, refetch }) {
+  const resource = useResource("profile");
   return (
-    <RoutePlaceholder title={role ? role[0].toUpperCase() + role.slice(1) + " dashboard" : "Profile settings"}>
-      {role ? "Dashboard tools are still in development."
-        : "You’re signed in as " + user.name + ". Profile editing is coming soon."}
-    </RoutePlaceholder>
+    <div className="page-container max-w-3xl space-y-5 py-8">
+      <Link href={"/dashboard/" + role} className="text-sm font-semibold text-primary hover:underline">Back to dashboard</Link>
+      <h1 className="text-2xl font-semibold">Profile settings</h1>
+      {role === "operator" && <p className="text-sm text-muted-foreground">
+        Manage qualifications and clinic details in your{" "}
+        <Link className="text-primary underline" href="/dashboard/operator/profile">professional profile</Link>.
+      </p>}
+      {resource.data ? <ProfileSettings endpoint="/api/profile" profile={resource.data} refetch={refetch} />
+        : <LoadState {...resource} />}
+    </div>
   );
 }

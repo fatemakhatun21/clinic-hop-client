@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { authenticatedFetch } from "@/lib/authenticated-fetch";
 
 export async function request(path, method = "GET", body, signal) {
@@ -24,17 +25,59 @@ export async function request(path, method = "GET", body, signal) {
   return result.status === 204 ? null : result.json();
 }
 
-export function useResource(path) {
+export function useResource(path, live = false) {
   const [result, setResult] = useState({});
   const [version, setVersion] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
-    request(path, "GET", undefined, signal)
-      .then(data => { if (!signal.aborted) setResult({ path, version, data }); })
-      .catch(error => { if (!signal.aborted) setResult({ path, version, error: error instanceof TypeError ? "Could not load data. Check your connection and retry." : error.message }); });
-    return () => controller.abort();
-  }, [path, version]);
+    let timer;
+    let loading = false;
+    let denied = false;
+
+    async function load() {
+      if (loading || denied || signal.aborted) return;
+      clearTimeout(timer);
+      loading = true;
+      try {
+        const timeout = AbortSignal.timeout(15000);
+        const data = await request(path, "GET", undefined, AbortSignal.any([signal, timeout]));
+        if (!signal.aborted) setResult({ path, version, data });
+      } catch (error) {
+        if (signal.aborted) return;
+        denied = error.status === 401 || error.status === 403;
+        const message = error instanceof TypeError || error.name === "TimeoutError"
+          ? "Could not load data. Check your connection and retry." : error.message;
+        // Preserve an open draft during a transient network failure, never after access is revoked.
+        setResult(previous => live && !denied && previous.path === path && previous.version === version && previous.data
+          ? { ...previous, stale: true } : { path, version, status: error.status, error: message });
+      } finally {
+        loading = false;
+        if (live && !signal.aborted && !denied && !document.hidden) timer = setTimeout(load, 10000);
+      }
+    }
+
+    function resume() {
+      if (document.hidden) clearTimeout(timer);
+      else load();
+    }
+    load();
+    if (live) {
+      document.addEventListener("visibilitychange", resume);
+      window.addEventListener("online", resume);
+      window.addEventListener("pageshow", resume);
+    }
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", resume);
+      window.removeEventListener("online", resume);
+      window.removeEventListener("pageshow", resume);
+    };
+  }, [path, version, live]);
   const current = result.path === path && result.version === version ? result : {};
+  useEffect(() => {
+    if (current.stale) toast.warning("Showing the last available data while we reconnect.", { id: "dashboard-sync" });
+  }, [current.stale]);
   return { ...current, reload: () => setVersion(n => n + 1) };
 }

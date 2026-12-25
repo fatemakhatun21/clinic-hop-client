@@ -15,7 +15,7 @@ const time = value => new Date(value).toLocaleString(undefined, {
 export function Queue() {
   const [view, setView] = useState("open");
   const [page, setPage] = useState(1);
-  const { data, error, reload } = useResource(root + "?view=" + view + "&page=" + page);
+  const { data, error, reload } = useResource(root + "?view=" + view + "&page=" + page, true);
   return (
     <>
       <div className="flex flex-wrap gap-2">
@@ -26,7 +26,7 @@ export function Queue() {
       </div>
       {!data ? <LoadState error={error} reload={reload} /> : <>
         {!data.items.length && <Card>No appointments in this view.</Card>}
-        {data.items.map(item => <Visit key={item._id + data.serverTime} visit={item} reload={reload} serverTime={data.serverTime} earlyStartMs={data.earlyStartMs} />)}
+        {data.items.map(item => <Visit key={item._id} visit={item} reload={reload} serverTime={data.serverTime} earlyStartMs={data.earlyStartMs} />)}
         {(data.more || page > 1) && <div className="flex justify-between">
           <Button variant="outline" disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</Button>
           <Button variant="outline" disabled={!data.more} onClick={() => setPage(page + 1)}>Next</Button>
@@ -38,14 +38,14 @@ export function Queue() {
 
 function Visit({ visit, reload, serverTime, earlyStartMs }) {
   const opensAt = Date.parse(visit.startsAt) - earlyStartMs;
-  const [elapsed, setElapsed] = useState(0);
-  const remaining = opensAt - Date.parse(serverTime) - elapsed;
+  const [unlocked, setUnlocked] = useState(null);
+  const remaining = opensAt - Date.parse(serverTime);
   useEffect(() => {
-    if (!(remaining > 0)) return;
-    const delay = Math.min(remaining, 2147483647);
-    const timer = setTimeout(() => setElapsed(value => value + delay), delay);
+    if (!(remaining > 0) || remaining > 2147483647) return;
+    const timer = setTimeout(() => setUnlocked(opensAt), remaining);
     return () => clearTimeout(timer);
-  }, [remaining]);
+  }, [remaining, opensAt]);
+  const tooEarly = !(remaining <= 0 || unlocked === opensAt);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const path = root + "/" + visit._id;
@@ -76,9 +76,9 @@ function Visit({ visit, reload, serverTime, earlyStartMs }) {
         {!blocked && ["pending", "confirmed"].includes(visit.status) && <>
           <Button variant="secondary" disabled={busy || visit.attendance === "present"} onClick={() => act("present")}>Mark present</Button>
           <Button variant="secondary" disabled={busy || visit.attendance === "absent"} onClick={() => act("absent")}>Mark absent</Button>
-          <Button disabled={busy || visit.attendance !== "present" || !(remaining <= 0)}
+          <Button disabled={busy || visit.attendance !== "present" || tooEarly}
             onClick={() => act("start")}>Start consultation</Button>
-          {remaining > 0 && <p className="w-full text-sm text-muted-foreground">Start available from {time(opensAt)} (Dhaka), 15 minutes before the visit.</p>}
+          {tooEarly && Number.isFinite(opensAt) && <p className="w-full text-sm text-muted-foreground">Start available from {time(opensAt)} (Dhaka), 15 minutes before the visit.</p>}
         </>}
         {!blocked && visit.status === "in_progress" && <Button disabled={busy} onClick={() => act("complete")}>Complete visit</Button>}
       </div>

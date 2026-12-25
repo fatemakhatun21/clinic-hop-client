@@ -31,7 +31,8 @@ export function AdminDashboard({ page = "overview", actor }) {
   const submitting = useRef(false);
   const trigger = useRef(null);
   const [busy, setBusy] = useState(false);
-  const resource = useResource("admin/" + page + "?" + new URLSearchParams(query));
+  const resource = useResource("admin/" + page + "?" + new URLSearchParams(query),
+    ["overview", "appointments", "transactions"].includes(page));
   const { data, reload } = resource;
   const pages = Math.max(1, Math.ceil(data?.total / 20));
 
