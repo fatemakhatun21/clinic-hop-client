@@ -1,3 +1,4 @@
+import { PayNow } from "../payments/pay-now";
 import { DocumentDownload } from "@/components/dashboard/document-download";
 import Link from "next/link";
 import { useState } from "react";
@@ -43,7 +44,7 @@ export function Appointment({ item, refresh }) {
     setBusy(true);
     try {
       const response = await authenticatedFetch("/api/patient/appointments/" + item._id + "/cancel", { method: "PATCH" });
-      if (response.status === 409) toast.error("This appointment is no longer pending.");
+      if (response.status === 409) toast.error("Booking changed or payment is pending. Check payment history.");
       else if (response.ok) toast.success("Appointment cancelled.");
       else throw new Error();
       refresh();
@@ -68,6 +69,7 @@ export function Appointment({ item, refresh }) {
           <Button variant="outline" onClick={() => setConfirm(true)}>Cancel appointment</Button>
         )}
       </div>
+      {item.status === "pending" && item.paymentStatus === "unpaid" && item.holdExpiresAt && !confirm && <PayNow visit={item} />}
       {item.documents && (
         <div className="flex flex-wrap gap-2">
           {["notes", "prescription"].map(type => item.documents[type]?.issuedAt && (
@@ -118,7 +120,12 @@ export function Payment({ item }) {
         <p className="text-sm">{date(item.paidAt || item.createdAt)}</p>
         <p className="break-all text-xs text-muted-foreground">Transaction {item.transactionId}</p>
       </div>
-      {item.status === "paid" && (
+      {item.provider && <div className="space-y-1 text-sm wrap-anywhere">
+        <p>SSLCommerz sandbox · Booking {item.appointmentId}</p>
+        {item.reviewReason && <p>Administrative review required</p>}
+        {item.status === "pending" && <Link className="text-primary underline" href={"/payment/pending?id=" + item._id}>Check verification</Link>}
+      </div>}
+      {item.status === "paid" && (!item.provider || item.verifiedAt) && (
         <Button variant="outline" disabled={busy} onClick={download}><Download aria-hidden />{busy ? "Preparing…" : "Download receipt"}</Button>
       )}
     </article>

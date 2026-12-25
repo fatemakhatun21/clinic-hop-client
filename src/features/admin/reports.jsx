@@ -30,6 +30,9 @@ export function Record({ row }) {
     </div>
     {row.transactionId ? <>
       <p>{money(row.amountMinor, row.currency)} · Created {date(row.createdAt)}</p>
+      {row.provider && <p>SSLCommerz sandbox {row.bankId && " · Bank reference " + row.bankId}</p>}
+      {row.reviewReason && <p className="font-medium">Review required · {row.reviewReason}
+        {row.receivedMinor != null && " · Reported " + money(row.receivedMinor, row.receivedCurrency)}</p>}
       {row.paidAt && <p>Paid {date(row.paidAt)}</p>}
       <p>{row.verifiedAt ? "Verified " + date(row.verifiedAt) : "No verification timestamp"}</p>
     </> : <>

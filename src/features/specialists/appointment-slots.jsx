@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { PayNow } from "../payments/pay-now";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { authenticatedFetch } from "@/lib/authenticated-fetch";
@@ -54,8 +55,9 @@ export function AppointmentSlots({ slots }) {
     <h2 className="text-lg font-semibold">{booking ? "Reservation submitted" : "Available appointments"}</h2>
     {booking ? <div role="status" className="space-y-3">
       <p>Pending · Unpaid · {booking.currency} {(booking.feeMinor / 100).toFixed(2)}</p>
-      <p>Held until {time.format(new Date(booking.holdExpiresAt))} Dhaka time. Payment is not available yet.
-        The reservation will expire automatically.</p>
+      <p>Held until {time.format(new Date(booking.holdExpiresAt))} Dhaka time.
+        Unpaid reservations expire automatically.</p>
+      <PayNow visit={booking} />
       <Link className="font-semibold text-primary underline" href="/dashboard/patient/appointments">My appointments</Link>
     </div> : <>
       {error && <p role="alert">{error}</p>}
@@ -80,7 +82,7 @@ export function AppointmentSlots({ slots }) {
                 <textarea className={input} name="symptoms" required maxLength={1500} rows={3} /></label>
               <label className="block">Relevant history or medicines (optional)
                 <textarea className={input} name="history" maxLength={2000} rows={2} /></label>
-              <p className="text-muted-foreground">Shared with the assigned specialist. This unpaid hold lasts up to 15 minutes or until the visit starts. Payment is not available yet.</p>
+              <p className="text-muted-foreground">Shared with the assigned specialist. This unpaid hold lasts up to 15 minutes or until the visit starts. Payment uses the SSLCommerz sandbox.</p>
               <Button type="submit" disabled={!selected || busy}>{busy ? "Reserving…" : "Reserve appointment"}</Button>
             </>}
         </form>}
