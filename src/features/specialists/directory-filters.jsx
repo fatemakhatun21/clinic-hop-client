@@ -1,4 +1,4 @@
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, SlidersHorizontal, Search } from "lucide-react";
 import Link from "next/link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -32,9 +32,9 @@ function FilterSelect({ name, defaultValue, children }) {
 
 export function DirectoryFilters({ filters, rangeError, departments }) {
   return (
-    <Card className="self-start">
-      <h2 id="directory-filter-title" className="text-lg font-semibold">Filters</h2>
-      <form action={DIRECTORY_PATH} method="get" aria-labelledby="directory-filter-title" className="mt-4">
+    <Card className="self-start shadow-panel sm:p-5">
+      <h2 id="directory-filter-title" className="flex items-center gap-2 border-b border-border pb-4 text-lg font-semibold"><SlidersHorizontal aria-hidden className="size-5 text-primary" /> Filters</h2>
+      <form action={DIRECTORY_PATH} method="get" aria-labelledby="directory-filter-title" className="mt-5">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
           {[
             { name: "name", label: "Doctor name" },
@@ -52,7 +52,7 @@ export function DirectoryFilters({ filters, rangeError, departments }) {
             </FilterSelect>
           </FilterField>
           <fieldset className="min-w-0">
-            <legend className="mb-2 text-sm font-medium">Consultation fee</legend>
+            <legend className="mb-2 text-sm font-medium">Consultation fee (BDT)</legend>
             <div className="grid grid-cols-2 gap-2">
               {[{ name: "minFee", label: "Minimum fee" }, { name: "maxFee", label: "Maximum fee" }].map(({ name, label }) => (
                 <FilterField key={name} name={name} label={label}>
@@ -62,7 +62,7 @@ export function DirectoryFilters({ filters, rangeError, departments }) {
                     type="number"
                     min={0}
                     max={MAX_FEE}
-                    step="0.01"
+                    step="any"
                     inputMode="decimal"
                     defaultValue={filters[name] ?? ""}
                     aria-invalid={rangeError || undefined}
@@ -72,7 +72,7 @@ export function DirectoryFilters({ filters, rangeError, departments }) {
               ))}
             </div>
             {rangeError && (
-              <p id="fee-range-error" className="mt-2 text-sm text-destructive">Maximum fee must be at least the minimum fee.</p>
+              <p id="fee-range-error" role="alert" className="mt-2 rounded-md bg-destructive/5 p-2 text-sm text-destructive">Maximum fee must be at least the minimum fee.</p>
             )}
           </fieldset>
           <FilterField name="sort" label="Sort by">
@@ -81,8 +81,8 @@ export function DirectoryFilters({ filters, rangeError, departments }) {
             </FilterSelect>
           </FilterField>
         </div>
-        <div className="mt-5 flex flex-wrap items-center gap-2">
-          <Button type="submit">Apply filters</Button>
+        <div className="mt-5 grid gap-1 sm:grid-cols-2 lg:grid-cols-1">
+          <Button type="submit"><Search aria-hidden /> Apply filters</Button>
           <Link href={DIRECTORY_PATH} data-slot="button" className={buttonVariants({ variant: "ghost" })}>Clear filters</Link>
         </div>
       </form>

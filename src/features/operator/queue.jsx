@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { DocumentDownload } from "@/components/dashboard/document-download";
 import { Badge } from "@/components/ui/badge";
@@ -26,7 +26,7 @@ export function Queue() {
       </div>
       {!data ? <LoadState error={error} reload={reload} /> : <>
         {!data.items.length && <Card>No appointments in this view.</Card>}
-        {data.items.map(item => <Visit key={item._id} visit={item} reload={reload} />)}
+        {data.items.map(item => <Visit key={item._id + data.serverTime} visit={item} reload={reload} serverTime={data.serverTime} earlyStartMs={data.earlyStartMs} />)}
         {(data.more || page > 1) && <div className="flex justify-between">
           <Button variant="outline" disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</Button>
           <Button variant="outline" disabled={!data.more} onClick={() => setPage(page + 1)}>Next</Button>
@@ -36,7 +36,16 @@ export function Queue() {
   );
 }
 
-function Visit({ visit, reload }) {
+function Visit({ visit, reload, serverTime, earlyStartMs }) {
+  const opensAt = Date.parse(visit.startsAt) - earlyStartMs;
+  const [elapsed, setElapsed] = useState(0);
+  const remaining = opensAt - Date.parse(serverTime) - elapsed;
+  useEffect(() => {
+    if (!(remaining > 0)) return;
+    const delay = Math.min(remaining, 2147483647);
+    const timer = setTimeout(() => setElapsed(value => value + delay), delay);
+    return () => clearTimeout(timer);
+  }, [remaining]);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const path = root + "/" + visit._id;
@@ -67,12 +76,13 @@ function Visit({ visit, reload }) {
         {!blocked && ["pending", "confirmed"].includes(visit.status) && <>
           <Button variant="secondary" disabled={busy || visit.attendance === "present"} onClick={() => act("present")}>Mark present</Button>
           <Button variant="secondary" disabled={busy || visit.attendance === "absent"} onClick={() => act("absent")}>Mark absent</Button>
-          <Button disabled={busy || visit.attendance !== "present"}
+          <Button disabled={busy || visit.attendance !== "present" || !(remaining <= 0)}
             onClick={() => act("start")}>Start consultation</Button>
+          {remaining > 0 && <p className="w-full text-sm text-muted-foreground">Start available from {time(opensAt)} (Dhaka), 15 minutes before the visit.</p>}
         </>}
         {!blocked && visit.status === "in_progress" && <Button disabled={busy} onClick={() => act("complete")}>Complete visit</Button>}
       </div>
-      {blocked && ["pending", "confirmed", "in_progress"].includes(visit.status) && <p className="text-sm">Unpaid · Awaiting payment confirmation.{visit.holdExpiresAt && " Held until " + new Date(visit.holdExpiresAt).toLocaleString()}</p>}
+      {blocked && ["pending", "confirmed", "in_progress"].includes(visit.status) && <p className="text-sm">Unpaid · Awaiting payment confirmation.{visit.holdExpiresAt && " Held until " + time(visit.holdExpiresAt) + " (Dhaka)"}</p>}
       {open && <Details visit={visit} blocked={blocked} path={path} />}
     </Card>
   );

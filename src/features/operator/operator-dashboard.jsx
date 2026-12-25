@@ -1,5 +1,6 @@
 "use client";
 
+import { reviewLabel } from "@/lib/review-status";
 import Link from "next/link";
 import { CalendarDays, ClipboardList, LayoutGrid, Stethoscope } from "lucide-react";
 import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
@@ -27,14 +28,14 @@ export function OperatorDashboard({ page }) {
         <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
           {page === "overview" ? "Operator dashboard" : navigation.find(item => item.id === page).label}
         </h1>
-        {data && <Badge>{data.verified ? "Verified" : "Not verified"}</Badge>}
+        {data && <Badge>Application · {reviewLabel(data.reviewStatus)}</Badge>}
       </div>
       {!data ? <LoadState error={error} reload={reload} /> :
         page === "profile" ? <ProfessionalProfile profile={data} reload={reload} /> :
         !data.verified ? (
           <Card className="space-y-3">
-            <h2 className="font-semibold">Verification required</h2>
-            <p className="text-muted-foreground">Application status — {data.reviewStatus}. Only active, verified specialists can manage consultations.</p>
+            <h2 className="font-semibold">{data.reviewStatus === "approved" ? "Operator access disabled" : "Verification required"}</h2>
+            <p className="text-muted-foreground">Application status — {reviewLabel(data.reviewStatus)}. Only active, verified specialists can manage consultations.</p>
             <Link className="inline-block font-semibold text-primary underline" href={home + "/profile"}>Review professional profile</Link>
           </Card>
         ) : page === "schedule" ? <Schedule /> : page === "queue" ? <Queue /> : <Overview />}

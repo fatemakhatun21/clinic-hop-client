@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -33,7 +34,8 @@ export function GoogleSignIn({ registering = false, disabled = false }) {
           Google sign-in didn’t finish. If you registered with a password, sign in with it instead.
         </p>
       )}
-      <Button type="button" variant="outline" className="w-full" disabled={pending || disabled} onClick={continueWithGoogle}>
+      <Button type="button" variant="outline" className="w-full gap-3 border-input bg-card font-medium" disabled={pending || disabled} onClick={continueWithGoogle}>
+        <Image unoptimized src="/brand/google-g.png" width={20} height={20} alt="" className="size-5 object-contain" />
         {pending ? "Opening Google…" : "Continue with Google"}
       </Button>
       {registering && (

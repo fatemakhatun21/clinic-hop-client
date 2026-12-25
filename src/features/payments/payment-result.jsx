@@ -1,5 +1,6 @@
 "use client";
 
+import { CircleCheck, CircleX, Clock3, ReceiptText, ShieldQuestion } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Card } from "@/components/ui/card";
@@ -31,20 +32,26 @@ export function PaymentResult({ id }) {
   const heading = payment?.reviewReason ? "Payment under review" :
     ({ paid: "Payment verified · Appointment confirmed", failed: "Payment failed",
       cancelled: "Payment cancelled", pending: "Verification pending" })[payment?.status];
-  return <div className="page-container py-12">
-    <Card className="mx-auto max-w-xl space-y-4">
-      <h1 className="text-2xl font-semibold">{heading || "Payment status"}</h1>
+  const StatusIcon = payment?.reviewReason ? ShieldQuestion :
+    ({ paid: CircleCheck, failed: CircleX, cancelled: CircleX, pending: Clock3 })[payment?.status] || ReceiptText;
+  return <div className="page-container py-10 sm:py-16">
+    <Card className="mx-auto max-w-xl space-y-5 rounded-3xl bg-linear-to-b from-secondary via-card to-card wrap-anywhere shadow-panel sm:p-10">
+      <div className="flex items-center gap-3 text-sm font-semibold text-primary">
+        <StatusIcon aria-hidden className="size-12 shrink-0 rounded-2xl bg-card p-3 shadow-panel" />
+        SSLCommerz · Sandbox
+      </div>
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{heading || "Payment status"}</h1>
       {!id ? <p>Open payment history to check your transactions.</p> : <>
-        {busy && <p role="status">Checking your payment…</p>}
-        {error && <p role="alert">{error} <Link href="/login" className="underline">Sign in</Link></p>}
-        {payment && <Payment item={payment} />}
+        {busy && <p role="status" className="motion-safe:animate-pulse">Checking your payment…</p>}
+        {error && <p role="alert" className="rounded-xl bg-destructive/10 p-4 text-destructive">{error} <Link href="/login" className="underline">Sign in</Link></p>}
+        {payment && <section className="border-y border-dashed border-border"><h2 className="sr-only">Transaction details</h2><Payment item={payment} /></section>}
         {payment?.status === "pending" && <p>Do not pay again while verification is pending. Contact support with your transaction reference if unresolved.</p>}
         {["failed", "cancelled"].includes(payment?.status) && <p>You can retry from My appointments while the unpaid hold is still active.</p>}
         {(!payment || payment.status === "pending") && <Button disabled={busy} onClick={() => {
           setError(""); setBusy(true); setAttempt(value => value + 1);
         }}>Check again</Button>}
       </>}
-      <div className="flex flex-wrap gap-4 text-primary underline">
+      <div className="flex flex-wrap justify-between gap-4 border-t border-dashed border-input pt-5 text-sm font-semibold text-primary underline-offset-4 [&_a:hover]:underline">
         <Link href="/dashboard/patient/appointments">My appointments</Link>
         <Link href="/dashboard/patient/payments">Payment history</Link>
       </div>

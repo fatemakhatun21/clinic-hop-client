@@ -5,7 +5,7 @@ export const metadata = { title: "Register" };
 
 export default function Page() {
   return (
-    <AuthPanel title="Create an account" description="Choose a patient or doctor account and enter your profile details." wide>
+    <AuthPanel branded title="Create an account" description="Choose a patient or doctor account and enter your profile details." wide>
       <RegisterForm />
     </AuthPanel>
   );

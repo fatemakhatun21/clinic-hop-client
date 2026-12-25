@@ -11,8 +11,8 @@ function DirectoryPagination({ filters, page, total }) {
   if (lastPage <= 1) return null;
 
   return (
-    <nav aria-label="Directory pages" className="mt-6 flex flex-wrap items-center justify-between gap-3">
-      <p className="text-sm text-muted-foreground">Page {page} of {lastPage}</p>
+    <nav aria-label="Directory pages" className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-3 sm:px-5">
+      <p className="text-sm font-semibold text-primary tabular-nums">Page {page} of {lastPage}</p>
       <div className="flex flex-wrap gap-2">
         {page > 1 && (
           <Link href={directoryPageHref(filters, page - 1)} rel="prev" data-slot="button" className={cn(buttonVariants({ variant: "outline" }))}>
@@ -38,8 +38,8 @@ export function DirectoryResults({ result, filters }) {
       <h2 id="directory-results-title" className="mb-4 text-xl font-semibold">Specialist results</h2>
       {ready && doctors.length > 0 ? (
         <>
-          <p className="mb-4 text-sm text-muted-foreground">{total} {total === 1 ? "specialist" : "specialists"}</p>
-          <ul className="grid auto-rows-fr gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <p className="mb-4 inline-flex rounded-full bg-secondary px-3 py-1 text-sm font-semibold text-primary">{total} {total === 1 ? "specialist" : "specialists"}</p>
+          <ul className="directory-list grid auto-rows-fr gap-4 sm:grid-cols-2">
             {doctors.map((doctor) => (
               <li key={doctor.id}>
                 <DoctorCard doctor={{ ...doctor, profileHref: specialistHref(doctor.id) }} />
@@ -49,8 +49,8 @@ export function DirectoryResults({ result, filters }) {
           <DirectoryPagination filters={filters} page={page} total={total} />
         </>
       ) : (
-        <Card className="flex items-start gap-4 bg-secondary">
-          <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground">
+        <Card className="flex flex-col items-center gap-4 border-dashed border-primary/30 bg-linear-to-b from-card to-secondary/40 text-center sm:py-14">
+          <span className="grid size-14 shrink-0 place-items-center rounded-full bg-secondary text-accent-foreground">
             <SearchX aria-hidden="true" className="size-5" />
           </span>
           <div>

@@ -1,4 +1,5 @@
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
+import { toast } from "sonner";
 import { useRef, useState } from "react";
 import { Activity, Users, Stethoscope, Building2, CalendarDays, Receipt } from "lucide-react";
 import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
@@ -27,6 +28,7 @@ export function AdminDashboard({ page = "overview", actor }) {
   const [notice, setNotice] = useState("");
   const [pending, setPending] = useState(null);
   const [failure, setFailure] = useState("");
+  const submitting = useRef(false);
   const trigger = useRef(null);
   const [busy, setBusy] = useState(false);
   const resource = useResource("admin/" + page + "?" + new URLSearchParams(query));
@@ -40,19 +42,51 @@ export function AdminDashboard({ page = "overview", actor }) {
   }
 
   async function applyChange() {
-    if (busy || !pending) return;
+    if (submitting.current || !pending) return;
+    submitting.current = true;
     const { path, values } = pending;
+    const decision = path.startsWith("doctors/") && ["approved", "rejected"].includes(values.action);
+    const success = decision ? "Doctor application " + values.action + "." : "Changes saved.";
     setFailure("");
     setBusy(true);
     setNotice("");
     try {
-      await request("admin/" + path, path === "departments" ? "POST" : "PATCH", values);
+      await request("admin/" + path, path === "departments" ? "POST" : "PATCH", values, decision ? AbortSignal.timeout(25000) : undefined);
       setPending(null);
-      setNotice("Changes saved.");
+      setNotice(success);
+      toast.success(success);
       reload();
     } catch (error) {
-      setFailure(error.message);
+      if (decision && (!error.status || error.status >= 500 || error.status === 409)) {
+        // A lost PATCH response can mean the transaction committed. Never replay the write.
+        let record;
+        try {
+          const id = path.split("/")[1];
+          const result = await request("admin/doctors?q=" + id, "GET", undefined, AbortSignal.timeout(10000));
+          record = result.rows.find(row => row._id === id);
+        } catch {
+          // The list reload below offers a separate read-only retry.
+        }
+        setPending(null);
+        const same = record && record.submittedAt === values.version;
+        if (same && record.reviewStatus === values.action) {
+          setNotice(success);
+          toast.success(success);
+        } else {
+          const message = !record ? "Could not confirm the decision. Refresh before trying again."
+            : !same || record.reviewStatus !== "pending" ? "This application changed. Review its latest status."
+            : "The application is still pending. Refresh and check the submission before retrying.";
+          setNotice(message);
+          toast.error(message);
+        }
+        reload();
+      } else {
+        const message = error.status ? error.message : "Connection lost. Refresh to check whether the change was saved.";
+        setFailure(message);
+        toast.error(message);
+      }
     } finally {
+      submitting.current = false;
       setBusy(false);
     }
   }

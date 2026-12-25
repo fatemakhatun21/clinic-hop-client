@@ -1,5 +1,6 @@
 "use client";
 
+import { CalendarDays, Video, Hospital } from "lucide-react";
 import { useState } from "react";
 import { validFee } from "@/lib/consultation-fee";
 import Link from "next/link";
@@ -53,26 +54,28 @@ export function AppointmentSlots({ slots: listed }) {
     }
   }
 
-  return <Card id="available-slots" className="scroll-mt-28 self-start space-y-4 text-sm">
-    <h2 className="text-lg font-semibold">{booking ? "Reservation submitted" : "Available appointments"}</h2>
-    {booking ? <div role="status" className="space-y-3">
+  return <Card id="available-slots" className="min-w-0 scroll-mt-28 self-start space-y-4 border-t-4 border-t-primary text-sm shadow-panel">
+    <h2 className="flex items-center gap-3 text-xl font-semibold"><CalendarDays className="size-6 shrink-0 text-primary" aria-hidden />{booking ? "Reservation submitted" : "Available appointments"}</h2>
+    {booking ? <div role="status" className="space-y-3 rounded-xl bg-secondary p-4">
       <p>Pending · Unpaid · {booking.currency} {(booking.feeMinor / 100).toFixed(2)}</p>
       <p>Held until {time.format(new Date(booking.holdExpiresAt))} Dhaka time.
         Unpaid reservations expire automatically.</p>
       <PayNow visit={booking} />
       <Link className="font-semibold text-primary underline" href="/dashboard/patient/appointments">My appointments</Link>
     </div> : <>
-      {error && <p role="alert">{error}</p>}
-      {!slots.length ? <p>No appointment slots are currently listed.</p> :
+      {error && <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-destructive">{error}</p>}
+      {!slots.length ? <p className="rounded-xl border border-dashed border-border bg-background p-5 text-muted-foreground">No appointment slots are currently listed.</p> :
         <form onSubmit={submit} className="space-y-4">
-          <fieldset disabled={busy}>
-            <legend>Choose a consultation slot · Dhaka time (UTC+6)</legend>
-            <div className="mt-3 grid max-h-80 gap-2 overflow-auto">
-              {slots.map(slot => <label key={slot.id} className="flex cursor-pointer gap-3 rounded-md border border-input p-3 hover:bg-accent has-checked:border-primary">
-                <input type="radio" name="slot" required className="accent-primary" checked={selected === slot}
-                  onChange={() => setSelection(slot.id + slot.version)} />
-                <span><span className="block font-medium">{day.format(new Date(slot.startsAt))} · {time.format(new Date(slot.startsAt))}–{time.format(new Date(slot.endsAt))}</span>
-                  {slot.mode === "online" ? "Online" : "In person"} · {slot.currency} {(slot.feeMinor / 100).toFixed(2)}</span>
+          <fieldset className="min-w-0" disabled={busy}>
+            <legend>Choose one consultation slot · Dhaka time (UTC+6)</legend>
+            <div className="mt-3 grid max-h-80 gap-2 overflow-auto p-1">
+              {slots.map(slot => <label key={slot.id} className="flex cursor-pointer items-center gap-3 rounded-xl border border-border p-3 hover:bg-accent has-checked:border-primary has-checked:bg-secondary motion-safe:transition-colors">
+                <input type="checkbox" name="slot" className="accent-primary" checked={selected === slot}
+                  onChange={event => setSelection(event.target.checked ? slot.id + slot.version : "")} />
+                <span><span className="mb-1 block font-semibold">{day.format(new Date(slot.startsAt))} · {time.format(new Date(slot.startsAt))}–{time.format(new Date(slot.endsAt))}</span>
+                  <span className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-primary">
+                    {slot.mode === "online" ? <Video size={15} aria-hidden /> : <Hospital size={15} aria-hidden />}
+                    {slot.mode === "online" ? "Online" : "In person"} · {slot.currency} {(slot.feeMinor / 100).toFixed(2)}</span></span>
               </label>)}
             </div>
           </fieldset>
@@ -85,10 +88,10 @@ export function AppointmentSlots({ slots: listed }) {
               <label className="block">Relevant history or medicines (optional)
                 <textarea className={input} name="history" maxLength={2000} rows={2} /></label>
               <p className="text-muted-foreground">Shared with the assigned specialist. This unpaid hold lasts up to 15 minutes or until the visit starts. Payment uses the SSLCommerz sandbox.</p>
-              <Button type="submit" disabled={!selected || busy}>{busy ? "Reserving…" : "Reserve appointment"}</Button>
+              <Button type="submit" className="w-full" disabled={!selected || busy}>{busy ? "Reserving…" : "Reserve appointment"}</Button>
             </>}
         </form>}
-      <Button variant="outline" disabled={busy} onClick={() => router.refresh()}>Refresh availability</Button>
+      <Button variant="outline" className="w-full" disabled={busy} onClick={() => router.refresh()}>Refresh availability</Button>
     </>}
   </Card>;
 }

@@ -20,26 +20,26 @@ export function DoctorProfile({ doctor, slots = [] }) {
       <Link href={DIRECTORY_PATH} className="inline-flex items-center gap-2 rounded-sm text-sm font-semibold text-primary hover:underline">
         <ArrowLeft aria-hidden="true" className="size-4" /> Back to specialists
       </Link>
-      <div className="mt-5 grid items-start gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-        <Card>
-          <div className="flex flex-wrap items-center gap-4">
+      <div className="mt-5 grid items-start gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+        <Card className="min-w-0 overflow-hidden shadow-panel">
+          <div className="-mx-5 -mt-5 flex flex-wrap items-center gap-4 bg-linear-to-br from-secondary to-card p-5 sm:-mx-7 sm:-mt-7 sm:p-7">
             {profileImage ? (
               <Image src={profileImage} alt="" width={96} height={96} unoptimized className="size-24 shrink-0 rounded-lg object-cover" />
             ) : (
-              <span className="grid size-20 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground">
+              <span className="grid size-20 shrink-0 place-items-center rounded-3xl bg-primary text-primary-foreground">
                 <Stethoscope aria-hidden="true" className="size-8" />
               </span>
             )}
             <div className="min-w-0 wrap-break-word">
               {verified === true && <Badge>Verified specialist</Badge>}
               <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">{name}</h1>
-              <p className="mt-1 text-muted-foreground">{specialty}</p>
+              <p className="mt-1 font-semibold text-primary">{specialty}</p>
             </div>
           </div>
           {doctor.bio && <p className="mt-5 wrap-anywhere text-sm leading-relaxed">{doctor.bio}</p>}
           <dl className="mt-6 grid gap-4 border-t border-border pt-5 sm:grid-cols-2">
             {facts.map(({ label, value }) => (
-              <div key={label} className="min-w-0 wrap-break-word">
+              <div key={label} className="min-w-0 rounded-xl bg-background p-4 wrap-anywhere">
                 <dt className="text-sm text-muted-foreground">{label}</dt>
                 <dd className="mt-1 font-medium">{value || "Not listed"}</dd>
               </div>

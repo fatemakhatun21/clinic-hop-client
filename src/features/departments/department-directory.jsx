@@ -5,13 +5,13 @@ import { DepartmentCards } from "./department-cards";
 export function DepartmentDirectory() {
   return (
     <div className="page-container home-section">
-      <section aria-labelledby="department-list-title">
+      <section className="department-index" aria-labelledby="department-list-title">
         <h2 id="department-list-title" className="mb-5 text-section-title font-semibold">Medical departments</h2>
         <DepartmentCards />
       </section>
       <section aria-labelledby="clinic-list-title" className="mt-8">
-        <Card className="flex items-start gap-4 bg-secondary">
-          <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground">
+        <Card className="flex items-start gap-4 bg-linear-to-r from-secondary to-card">
+          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-card text-accent-foreground">
             <Building2 aria-hidden="true" className="size-5" />
           </span>
           <div>

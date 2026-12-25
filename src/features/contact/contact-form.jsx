@@ -47,7 +47,7 @@ export function ContactForm() {
   }
 
   return (
-    <Card className="min-w-0">
+    <Card className="min-w-0 border-t-4 border-t-primary shadow-panel sm:p-8">
       <h2 id="contact-form-title" className="text-section-title font-semibold">Support form</h2>
       <p id="contact-form-help" className="mt-2 text-sm leading-relaxed text-muted-foreground">
         All fields are required. Ticket delivery is currently unavailable. Please keep medical records and other sensitive information out of this form.
@@ -85,12 +85,12 @@ export function ContactForm() {
                 ) : (
                   <Input {...props} type={type} autoComplete={autoComplete} />
                 )}
-                {error && <p id={`${id}-error`} className="mt-1.5 text-sm text-destructive">{error.message}</p>}
+                {error && <p id={`${id}-error`} className="mt-1.5 rounded-md bg-destructive/5 px-2 py-1 text-sm text-destructive">{error.message}</p>}
               </div>
             );
           })}
         </div>
-        <Button type="submit" disabled={!isReady} className="mt-5">Check message</Button>
+        <Button type="submit" disabled={!isReady} className="mt-5 w-full sm:w-auto">Check message</Button>
         {isSubmitSuccessful && <p role="status" className="mt-4 rounded-md bg-secondary p-3 text-sm">Your entries passed validation. No ticket was created.</p>}
       </form>
     </Card>

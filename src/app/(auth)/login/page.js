@@ -5,7 +5,7 @@ export const metadata = { title: "Login" };
 
 export default function Page() {
   return (
-    <AuthPanel title="Sign in" description="Use your account email and password.">
+    <AuthPanel branded title="Sign in" description="Use your account email and password.">
       <LoginForm />
     </AuthPanel>
   );

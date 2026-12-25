@@ -1,19 +1,15 @@
 "use client";
 
+import { useTheme } from "@/providers/theme-provider";
 import { Toaster } from "sonner";
 
 export function ToastProvider() {
+  const { theme } = useTheme();
   return (
     <Toaster
+      theme={theme}
       position="bottom-right"
-      toastOptions={{
-        style: {
-          "--normal-bg": "var(--popover)",
-          "--normal-text": "var(--popover-foreground)",
-          "--normal-border": "var(--border)",
-          "--border-radius": "var(--radius)",
-        },
-      }}
+      toastOptions={{ className: "clinic-toast" }}
     />
   );
 }

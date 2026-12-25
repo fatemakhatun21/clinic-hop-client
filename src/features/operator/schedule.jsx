@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { minFee, maxFee, feeHint, parseFee, validFee } from "@/lib/consultation-fee";
+import { stepFee, feeHint, parseFee, validFee } from "@/lib/consultation-fee";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -9,6 +9,31 @@ import { LoadState } from "./load-state";
 
 function localTime(value) {
   return new Date(new Date(value).getTime() + 6 * 3600000).toISOString();
+}
+
+function FeeInput({ initial }) {
+  const [value, setValue] = useState(initial == null ? "" : String(initial / 100));
+  function adjust(direction) {
+    setValue(previous => stepFee(previous, direction));
+  }
+  return (
+    <div className="grid min-w-0 gap-2">
+      <label htmlFor="slot-fee">Fee (BDT)</label>
+      <div className="flex gap-1">
+        <Button type="button" variant="outline" size="icon" aria-label="Decrease fee by 1 BDT" onClick={() => adjust(-1)}>−</Button>
+        <Input id="slot-fee" name="fee" inputMode="decimal" required value={value}
+          aria-describedby="fee-hint" onChange={event => setValue(event.target.value)}
+          onKeyDown={event => {
+            if (["ArrowUp", "ArrowDown"].includes(event.key)) {
+              event.preventDefault();
+              adjust(event.key === "ArrowUp" ? 1 : -1);
+            }
+          }} />
+        <Button type="button" variant="outline" size="icon" aria-label="Increase fee by 1 BDT" onClick={() => adjust(1)}>+</Button>
+      </div>
+      <span id="fee-hint" className="text-xs text-muted-foreground">{feeHint}</span>
+    </div>
+  );
 }
 
 export function Schedule() {
@@ -61,10 +86,7 @@ export function Schedule() {
                 <Input name={name} type="time" required defaultValue={editing && localTime(name === "start" ? editing.startsAt : editing.endsAt).slice(11, 16)} />
               </label>
             ))}
-            <label className="grid min-w-0 gap-2">Fee (BDT)
-              <Input type="number" min={minFee} max={maxFee} step="0.01" name="fee" required defaultValue={editing && editing.feeMinor / 100} />
-              <span className="text-xs text-muted-foreground">{feeHint}</span>
-            </label>
+            <FeeInput initial={editing?.feeMinor} />
             <label className="grid min-w-0 gap-2">Mode
               <select name="mode" className="h-11 rounded-md border border-input bg-background px-3" defaultValue={editing?.mode}>
                 <option value="in_person">In-person</option><option value="online">Online</option>

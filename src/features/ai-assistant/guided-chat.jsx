@@ -43,18 +43,18 @@ export function GuidedChat({ scenario, locale, topics, t, deny }) {
     }
   }
 
-  return <Card className="space-y-4">
+  return <Card className="space-y-5 shadow-panel">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <h2 className="text-xl font-semibold">{t.chat}</h2>
       <Button variant="outline" disabled={!turns.length} onClick={clear}>{t.clear}</Button>
     </div>
-    <p className="font-medium">{scenario.story[locale]}</p>
-    <div ref={log} role="log" aria-label={t.chat} className="max-h-80 space-y-4 overflow-y-auto text-sm leading-relaxed">
+    <p className="rounded-xl border-l-4 border-primary bg-secondary p-4 font-medium">{scenario.story[locale]}</p>
+    <div ref={log} role="log" aria-label={t.chat} className="max-h-80 space-y-4 overflow-y-auto rounded-xl bg-background p-4 text-sm leading-relaxed">
       {!turns.length && <p className="text-muted-foreground">{t.intro}</p>}
       {turns.map((turn, index) => <div key={index} className="space-y-3">
-        <p className="ml-auto w-fit max-w-[90%] rounded-xl bg-primary px-4 py-3 text-primary-foreground">
+        <p className="ml-auto w-fit max-w-[90%] rounded-xl rounded-br-sm bg-primary px-4 py-3 text-primary-foreground">
           <span className="sr-only">{t.you} </span>{turn.topic.label[locale]}</p>
-        <div className="max-w-[95%] rounded-xl bg-muted p-4 md:max-w-[80%]">
+        <div className="max-w-[95%] rounded-xl rounded-bl-sm bg-muted p-4 md:max-w-[80%]">
           <strong className="mb-1 block">{t.bot}</strong>
           {turn.loading ? <p role="status" className="motion-safe:animate-pulse">{t.thinking}</p> :
             turn.error ? <><p role="alert">{turn.error}</p>

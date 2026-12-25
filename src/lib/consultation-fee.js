@@ -12,3 +12,11 @@ export function parseFee(text) {
   const amount = Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
   return validFee(amount) ? amount : null;
 }
+
+export function stepFee(text, direction) {
+  if (text === "") return String(minFee);
+  const current = parseFee(text);
+  if (current === null) return text;
+  const next = current + direction * 100;
+  return validFee(next) ? (next / 100).toFixed(2) : text;
+}

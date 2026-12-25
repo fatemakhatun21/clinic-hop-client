@@ -7,15 +7,23 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
+import { useResource } from "@/features/operator/api";
+import { reviewLabel } from "@/lib/review-status";
 import { Badge } from "@/components/ui/badge";
 
 const item = "block cursor-pointer rounded-md px-3 py-3 text-sm data-highlighted:bg-accent";
+
+function ApplicationStatus() {
+  const { data, error } = useResource("operator/profile");
+  return <p className="px-3 py-2 text-xs text-muted-foreground" role="status">
+    Application · {data ? reviewLabel(data.reviewStatus) : error ? "Status unavailable" : "Checking…"}
+  </p>;
+}
 
 export function AccountMenu({ user, onSelect }) {
   const router = useRouter();
   const pathname = usePathname();
   const [busy, setBusy] = useState(false);
-  const pending = user.role === "operator" && !user.operatorVerified;
   const label = { patient: "Patient", operator: "Operator", admin: "Admin" }[user.role];
 
   async function logout() {
@@ -50,7 +58,7 @@ export function AccountMenu({ user, onSelect }) {
       <Menu.Portal>
         <Menu.Positioner align="end" sideOffset={8} className="z-[60]">
           <Menu.Popup className="w-56 rounded-xl border border-border bg-background p-2 text-foreground shadow-panel">
-            {pending && <p className="px-3 py-2 text-xs text-muted-foreground">Awaiting admin approval</p>}
+            {user.role === "operator" && <ApplicationStatus />}
             {label && (
               <Menu.LinkItem className={item} onClick={onSelect} render={<Link href={`/dashboard/${user.role}`} />}>
                 {label} dashboard

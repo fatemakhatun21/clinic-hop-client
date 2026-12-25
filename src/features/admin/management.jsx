@@ -1,3 +1,4 @@
+import { reviewLabel } from "@/lib/review-status";
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { authenticatedFetch } from "@/lib/authenticated-fetch";
@@ -15,6 +16,7 @@ export function User({ user, save, actor }) {
   return <>
     <strong>{user.name} · {user.email}</strong>
     <p>{user.role} · {user.suspended ? "Suspended" : "Active"} · {user.emailVerified ? "Verified email" : "Email unverified"}</p>
+    {user.role === "operator" && <p>Application · {reviewLabel(user.reviewStatus)}</p>}
     {actor === user._id ? <p>Your account</p> : <div className="flex flex-wrap gap-2">
       {!user.suspended && ["patient", "operator", "admin"].filter(role => role !== user.role).map(role =>
         <Button key={role} variant="secondary" disabled={role === "admin" && !user.emailVerified}
@@ -56,8 +58,8 @@ export function Doctor({ row, save }) {
   const enabled = row.active && account.operatorVerified;
   return <>
     <strong>{account.name} · {account.email}</strong>
-    <p>{row.reviewStatus} · {account.suspended ? "Suspended" : "Active account"} · Badge {enabled ? "enabled" : "disabled"}</p>
-    {row.approved && <p>Approved · {row.approved.specialization} ({row.approved.departmentSlug || "legacy"}) · {row.approved.clinic}</p>}
+    <p>{reviewLabel(row.reviewStatus)} · {account.suspended ? "Suspended" : "Active account"} · Badge {enabled ? "enabled" : "disabled"}</p>
+    {row.approved && <p>Listing · {row.approved.specialization} ({row.approved.departmentSlug || "legacy"}) · {row.approved.clinic}</p>}
     <div className="flex flex-wrap gap-2">
       <Suspension user={account} save={save} />
       {row.approved?.clinic && <Button variant="secondary" onClick={() => save(path,

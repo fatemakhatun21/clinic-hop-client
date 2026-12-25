@@ -1,3 +1,4 @@
+import { reviewLabel } from "@/lib/review-status";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -36,8 +37,8 @@ export function ProfessionalProfile({ profile, reload }) {
   }
   return (
     <Card>
-      <p className="mb-5 text-sm text-muted-foreground">Application status — <strong>{profile.reviewStatus}</strong>. {profile.reviewReason}
-        {profile.verified && " Your approved details remain active while changes are reviewed."}</p>
+      <p className="mb-5 text-sm text-muted-foreground">Application status — <strong>{reviewLabel(profile.reviewStatus)}</strong>. {profile.reviewReason}
+        {profile.verified && profile.reviewStatus !== "approved" && " Your previously approved listing remains active."}</p>
       <form onSubmit={submit}>
         <fieldset disabled={busy} className="min-w-0 space-y-5">
           <div className="grid gap-4 sm:grid-cols-2">
