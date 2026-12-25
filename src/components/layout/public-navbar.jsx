@@ -28,9 +28,9 @@ function PublicLinks({ mobile = false, onSelect }) {
               aria-current={active ? "page" : undefined}
               onClick={onSelect}
               className={cn(
-                "flex min-h-11 items-center rounded-md px-3 text-sm font-medium whitespace-nowrap transition-colors motion-reduce:transition-none",
+                "flex min-h-11 items-center rounded-xl px-3 text-sm font-medium whitespace-nowrap transition-colors motion-reduce:transition-none",
                 active
-                  ? "bg-accent text-accent-foreground"
+                  ? "bg-secondary text-primary"
                   : "text-muted-foreground hover:bg-muted hover:text-foreground",
               )}
             >
@@ -68,7 +68,7 @@ function AccountActions({ className, onSelect }) {
         href="/register"
         onClick={onSelect}
         data-slot="button"
-        className={buttonVariants()}
+        className={cn(buttonVariants(), "bg-linear-to-r from-primary to-(--button-end) font-bold")}
       >
         Register
       </Link>
@@ -102,10 +102,10 @@ function MobileNavigation() {
         <Menu aria-hidden="true" />
       </Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-50 bg-slate-950/45 transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none" />
-        <Dialog.Popup className="fixed inset-y-0 right-0 z-50 flex w-full max-w-sm flex-col overflow-y-auto bg-background p-5 text-foreground shadow-panel transition-transform duration-200 data-ending-style:translate-x-full data-starting-style:translate-x-full motion-reduce:transition-none">
+        <Dialog.Backdrop className="fixed inset-0 z-50 bg-illustration/50 backdrop-blur-sm transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none" />
+        <Dialog.Popup className="fixed inset-y-2 right-2 z-50 flex w-[calc(100%-1rem)] rounded-3xl border border-border max-w-sm flex-col overflow-y-auto bg-linear-to-b from-card to-background p-5 text-foreground shadow-panel transition-transform duration-200 data-ending-style:translate-x-full data-starting-style:translate-x-full motion-reduce:transition-none">
           <div className="mb-5 flex items-center justify-between border-b border-border pb-4">
-            <Dialog.Title className="text-lg font-semibold">Menu</Dialog.Title>
+            <Dialog.Title className="font-heading text-lg font-bold">ClinicHop menu</Dialog.Title>
             <Dialog.Close
               render={<Button variant="ghost" size="icon" />}
               aria-label="Close navigation"
@@ -128,8 +128,8 @@ function MobileNavigation() {
 
 export function PublicNavbar() {
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background">
-      <div className="page-container grid min-h-18 grid-cols-[1fr_auto] items-center gap-3 py-3 xl:grid-cols-[1fr_auto_1fr]">
+    <header className="sticky top-0 z-40 px-2 pt-3 sm:px-5 sm:pt-2">
+      <div className="mx-auto grid max-w-7xl grid-cols-[1fr_auto] items-center gap-1 rounded-full border border-border bg-card/80 px-3 py-2 shadow-panel backdrop-blur-xl sm:px-6 xl:grid-cols-[1fr_auto_1fr] [&_button]:rounded-full [&_a]:rounded-full">
         <Link href="/" aria-label="ClinicHop home" className="w-fit rounded-md">
           <ClinicHopLogo />
         </Link>

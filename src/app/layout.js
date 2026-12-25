@@ -1,9 +1,12 @@
-import { Inter } from "next/font/google";
+import { Space_Grotesk, Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { cookies } from "next/headers";
 import { THEME_COOKIE } from "@/lib/theme";
 import { ThemeProvider } from "@/providers/theme-provider";
 import { ToastProvider } from "@/providers/toast-provider";
 import "./globals.css";
+
+const space = Space_Grotesk({ variable: "--font-space", subsets: ["latin"] });
+const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"] });
 
 const inter = Inter({
   variable: "--font-inter",
@@ -26,7 +29,7 @@ export default async function RootLayout({ children }) {
   return (
     <html
       lang="en"
-      className={`${inter.variable} antialiased ${theme}`}
+      className={`${space.variable} ${inter.variable} ${jakarta.variable} antialiased ${theme}`}
     >
       <body className="min-h-screen">
         <ThemeProvider initialTheme={theme}>

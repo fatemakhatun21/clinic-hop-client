@@ -8,12 +8,12 @@ const benefits = [
 
 export function WhyClinicHop() {
   return (
-    <section aria-labelledby="why-title" className="page-container home-section">
-      <h2 id="why-title" className="text-section-title font-semibold">Why choose ClinicHop?</h2>
-      <ul className="mt-7 grid gap-6 md:grid-cols-3 md:gap-8">
+    <section aria-labelledby="why-title" className="page-container home-band">
+      <h2 id="why-title" className="text-center text-section-title font-semibold">Why choose ClinicHop?</h2>
+      <ul className="mt-6 grid gap-4 md:grid-cols-3">
         {benefits.map(({ title, description, Icon }) => (
-          <li key={title} className="border-t border-border pt-5">
-            <Icon aria-hidden="true" className="mb-4 size-5 text-primary" />
+          <li key={title} className="rounded-xl border border-border bg-card p-5 lg:p-6">
+            <Icon aria-hidden="true" className="mb-4 size-11 rounded-xl bg-secondary p-2.5 text-primary" />
             <h3 className="font-semibold">{title}</h3>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{description}</p>
           </li>

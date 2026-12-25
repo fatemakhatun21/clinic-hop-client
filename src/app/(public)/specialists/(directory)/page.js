@@ -13,7 +13,7 @@ export default async function Page({ searchParams }) {
   const filters = readDirectorySearch(await searchParams, departments);
   const { minFee, maxFee } = filters;
   const rangeError = minFee !== null && maxFee !== null && minFee > maxFee;
-  const result = rangeError ? { status: "invalid" } : await listSpecialists(filters);
+  const result = filters.unavailableDepartment ? { status: "inactive" } : rangeError ? { status: "invalid" } : await listSpecialists(filters);
 
   if (result.status === "ready") {
     const lastPage = Math.max(1, Math.ceil(result.total / PAGE_SIZE));

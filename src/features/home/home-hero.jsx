@@ -1,70 +1,69 @@
-import { MapPin, Search, Stethoscope } from "lucide-react";
-import * as motion from "motion/react-client";
-import Image from "next/image";
+import { MapPin, Stethoscope, CalendarDays, Hospital } from "lucide-react";
+import Link from "next/link";
+import { CareOrbit } from "./care-orbit";
+import "./hero.css";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DIRECTORY_PATH, MAX_SEARCH_LENGTH } from "@/features/specialists/directory-search";
 
 export function HomeHero() {
   return (
-    <section aria-labelledby="home-title" className="relative isolate bg-illustration text-white">
-      <Image
-        src="/images/hero/hero-banner.png"
-        alt=""
-        fill
-        sizes="100vw"
-        preload
-        className="-z-20 object-cover object-[68%_center] sm:object-[60%_center] lg:object-center"
-      />
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-linear-to-r from-illustration/80 via-illustration/65 to-illustration/35 lg:from-illustration/45 lg:via-illustration/20 lg:to-transparent"
-      />
-      <div className="page-container py-15 sm:py-20 lg:py-24">
-        <motion.div
-          initial={{ opacity: 0.86, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: "easeOut" }}
-          className="motion-reduce:transform-none! motion-reduce:opacity-100!"
-        >
-          <p className="mb-5 text-sm font-semibold text-illustration-foreground">
+    <section aria-labelledby="home-title" className="care-hero">
+      <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-10 sm:px-6 lg:grid-cols-2 lg:gap-8 lg:px-8 lg:pt-16 lg:pb-24">
+        <div className="min-w-0">
+          <p className="glass mb-7 inline-flex items-center gap-2.5 rounded-full px-4 py-1.5 text-xs font-medium text-muted-foreground sm:text-sm">
+            <span className="size-2.5 shrink-0 rounded-full bg-mint" />
             Specialist appointments &amp; telehealth
           </p>
-          <h1 id="home-title" className="text-display font-semibold">
+          <h1 id="home-title" className="text-4xl leading-[1.06] font-bold tracking-tight sm:text-5xl xl:text-6xl">
             Find. Book.
             <br />
-            <span className="text-illustration-foreground"> Consult.</span>
+            <span className="brand-text">Consult.</span>
           </h1>
-          <p className="mt-5 max-w-[40ch] text-base leading-relaxed text-illustration-foreground sm:text-lg">
-            Find the right specialist for an online or in-person consultation. Start with a specialty or the city where you’d like to receive care.
+          <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+            Find the right specialist for an online or in-person consultation. Search by specialty or city.
           </p>
           <form
             action={DIRECTORY_PATH}
             method="get"
             role="search"
             aria-label="Find a specialist"
-            className="mt-8 grid max-w-2xl items-end gap-3 rounded-xl border border-border bg-card p-4 text-card-foreground shadow-panel sm:grid-cols-[1fr_1fr_auto]"
+            className="glass mt-7 grid max-w-xl gap-2 rounded-2xl p-2.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]"
           >
             <div>
-              <label htmlFor="hero-specialty" className="mb-1.5 block text-sm font-medium">Specialty</label>
+              <label htmlFor="hero-specialty" className="sr-only">Specialty</label>
               <div className="relative">
-                <Stethoscope aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 text-muted-foreground" />
-                <Input id="hero-specialty" name="specialty" placeholder="e.g. Cardiology" maxLength={MAX_SEARCH_LENGTH} className="pl-9" />
+                <Stethoscope aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 text-primary" />
+                <Input id="hero-specialty" name="specialty" placeholder="Specialty" maxLength={MAX_SEARCH_LENGTH} className="min-w-0 pl-9 md:text-sm" />
               </div>
             </div>
             <div>
-              <label htmlFor="hero-city" className="mb-1.5 block text-sm font-medium">City</label>
+              <label htmlFor="hero-city" className="sr-only">City</label>
               <div className="relative">
-                <MapPin aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 text-muted-foreground" />
-                <Input id="hero-city" name="city" placeholder="e.g. Dhaka" maxLength={MAX_SEARCH_LENGTH} className="pl-9" />
+                <MapPin aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 text-primary" />
+                <Input id="hero-city" name="city" placeholder="City" maxLength={MAX_SEARCH_LENGTH} className="min-w-0 pl-9 md:text-sm" />
               </div>
             </div>
-            <Button type="submit">
-              <Search aria-hidden="true" />
+            <Button type="submit" className="brand-button rounded-xl font-bold">
               Find specialists
             </Button>
           </form>
-        </motion.div>
+          <div className="mt-9 grid gap-3 sm:grid-cols-3 lg:[&_a]:flex-col xl:[&_a]:flex-row xl:gap-4">
+            {[
+              [Stethoscope, "Specialists", "Search by city", DIRECTORY_PATH],
+              [Hospital, "Departments", "Browse care", "/clinics-departments"],
+              [CalendarDays, "Appointments", "How it works", "/how-it-works"],
+            ].map(([Icon, title, detail, href]) => (
+              <Link key={title} href={href} className="glass flex items-center gap-2 rounded-2xl p-3 hover:border-primary xl:p-4">
+                <Icon className="size-9 shrink-0 rounded-xl border border-primary/20 bg-primary/10 p-2 text-primary" aria-hidden />
+                <span><strong className="block text-sm">{title}</strong>
+                  <span className="text-xs text-muted-foreground">{detail}</span>
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+        <CareOrbit />
       </div>
     </section>
   );

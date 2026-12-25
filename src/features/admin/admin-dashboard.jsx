@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
+import { useRef, useState } from "react";
 import { Activity, Users, Stethoscope, Building2, CalendarDays, Receipt } from "lucide-react";
 import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
 import { Button } from "@/components/ui/button";
@@ -24,27 +25,41 @@ export function AdminDashboard({ page = "overview", actor }) {
   const [, title, , statuses] = sections.find(([id]) => id === page);
   const [query, setQuery] = useState({ page: 1, status: page === "doctors" ? "pending" : "" });
   const [notice, setNotice] = useState("");
+  const [pending, setPending] = useState(null);
+  const [failure, setFailure] = useState("");
+  const trigger = useRef(null);
   const [busy, setBusy] = useState(false);
   const resource = useResource("admin/" + page + "?" + new URLSearchParams(query));
   const { data, reload } = resource;
   const pages = Math.max(1, Math.ceil(data?.total / 20));
 
-  async function save(path, values, message) {
-    if (busy || !window.confirm(message + " Continue?")) return;
+  function save(path, values, message) {
+    trigger.current = document.activeElement;
+    setFailure("");
+    setPending({ path, values, message });
+  }
+
+  async function applyChange() {
+    if (busy || !pending) return;
+    const { path, values } = pending;
+    setFailure("");
     setBusy(true);
     setNotice("");
     try {
       await request("admin/" + path, path === "departments" ? "POST" : "PATCH", values);
+      setPending(null);
       setNotice("Changes saved.");
       reload();
     } catch (error) {
-      setNotice(error.message);
+      setFailure(error.message);
     } finally {
       setBusy(false);
     }
   }
 
   return <DashboardLayout title="Administration" navigation={navigation} current={page}>
+    <ConfirmationDialog title="Confirm changes" message={pending?.message} returnFocus={trigger}
+      busy={busy} error={failure} onConfirm={applyChange} onCancel={() => setPending(null)} />
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h1 className="text-2xl font-semibold">{title}</h1>
       <Button variant="outline" onClick={() => { setNotice(""); reload(); }}>Refresh</Button>

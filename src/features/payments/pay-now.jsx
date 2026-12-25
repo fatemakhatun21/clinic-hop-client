@@ -1,5 +1,6 @@
 "use client";
 
+import { validFee } from "@/lib/consultation-fee";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -47,7 +48,7 @@ export function PayNow({ visit }) {
   }
 
   if (expired) return <p role="status">Hold ended. Refresh to check the booking.</p>;
-  if (visit.feeMinor < 1000 || visit.feeMinor > 50000000) return <p>Outside the sandbox payment range.</p>;
+  if (visit.currency !== "BDT" || !validFee(visit.feeMinor)) return <p>Outside the sandbox payment range.</p>;
   return <div className="min-w-0 space-y-3">
     <Button type="button" disabled={busy} aria-expanded={open} onClick={() => setOpen(!open)}>
       {open ? "Close checkout" : "Pay Now"}

@@ -1,3 +1,4 @@
+import "@/features/home/sections.css";
 import { Suspense } from "react";
 import { listSpecialists } from "@/features/specialists/specialist-data";
 import { AiAssistantIntro } from "@/features/home/ai-assistant-intro";

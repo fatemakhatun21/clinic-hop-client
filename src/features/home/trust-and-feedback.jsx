@@ -4,12 +4,12 @@ import { TestimonialSlider } from "./testimonial-slider";
 
 export function TrustAndFeedback({ metrics = [], reviews = [] }) {
   return (
-    <section aria-labelledby="trust-title" className="border-y border-border bg-secondary">
-      <div className="page-container home-section">
+    <section aria-labelledby="trust-title" className="border-y border-border bg-secondary/60">
+      <div className="page-container home-band">
         <h2 id="trust-title" className="text-section-title font-semibold">Trust metrics &amp; patient feedback</h2>
-        <div className="mt-7 grid gap-4 md:grid-cols-2">
-          <Card className="h-full">
-            <BarChart3 aria-hidden="true" className="mb-4 size-5 text-primary" />
+        <div className="mt-6 grid gap-4 md:grid-cols-[2fr_3fr]">
+          <Card className="h-full border-transparent bg-transparent">
+            <BarChart3 aria-hidden="true" className="mb-4 size-8 text-primary" />
             <h3 className="font-semibold">Consultation metrics</h3>
             {metrics.length ? (
               <dl className="mt-4 grid gap-4 sm:grid-cols-2">

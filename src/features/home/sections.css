@@ -1,0 +1,112 @@
+.home-band, .home-band-end {
+  --home-spacing: clamp(2rem, 3.5vw, 3rem);
+  padding-bottom: var(--home-spacing);
+}
+.home-band { padding-top: var(--home-spacing); }
+
+.home-departments ul {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+.home-departments [data-slot="card"] { padding: 1.25rem; overflow-wrap: anywhere; }
+.home-departments h3 { color: var(--primary); }
+.home-departments span { border-radius: 50%; background: var(--secondary); color: var(--primary); }
+.home-departments > p { text-align: center; }
+
+@media (width >= 40rem) {
+  .home-departments ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (width >= 64rem) {
+  .home-departments ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* Keep the connector behind the icons and stop it at the final step. */
+.home-workflow ol {
+  position: relative;
+  isolation: isolate;
+  grid-template-columns: 1fr;
+  grid-auto-rows: auto;
+  gap: 0;
+}
+.home-workflow li { position: relative; }
+.home-workflow [data-slot="card"] {
+  border: none;
+  background: transparent;
+  padding: 0 0 1.5rem 3.5rem;
+}
+.home-workflow li:last-child [data-slot="card"] { padding-bottom: 0; }
+.home-workflow [data-slot="card"] > div {
+  position: absolute;
+  inset: 0 auto auto 0;
+  margin: 0;
+}
+.home-workflow span:first-child {
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.home-workflow span:last-child {
+  position: absolute;
+  left: 3.5rem;
+  top: .1rem;
+  color: var(--primary);
+}
+.home-workflow h3 { padding-left: 1.75rem; }
+.home-workflow li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 1.25rem;
+  left: 1.25rem;
+  width: 2px;
+  height: 100%;
+  background-color: var(--border);
+  background-repeat: no-repeat;
+  --line-direction: to bottom;
+}
+@media (width >= 48rem) {
+  .home-workflow ol { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .home-workflow [data-slot="card"] { padding: 0 .65rem; text-align: center; }
+  .home-workflow [data-slot="card"] > div {
+    position: static;
+    justify-content: center;
+    margin-bottom: 2.25rem;
+  }
+  .home-workflow h3 { padding: 0; }
+  .home-workflow li:not(:last-child)::before {
+    left: 50%;
+    width: 100%;
+    height: 2px;
+    --line-direction: to right;
+  }
+  .home-workflow span:last-child {
+    position: absolute;
+    top: 3.4rem;
+    left: 0;
+    width: 100%;
+    font-size: .75rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home-departments svg { transition: transform .25s ease; }
+  .home-departments a:is(:hover, :focus-visible) span svg { transform: scale(1.12) rotate(-6deg); }
+  .home-departments a:is(:hover, :focus-visible) div > svg { transform: translate(2px, -2px); }
+  .home-workflow li:not(:last-child)::before {
+    background-image: linear-gradient(var(--line-direction), transparent, var(--mint), transparent);
+    background-size: 100% 45%;
+    background-position: -90% -90%;
+  }
+  .home-workflow.in-view li:not(:last-child)::before {
+    animation: consultation-flow 1.4s ease-in-out both;
+  }
+  .home-workflow.in-view li:nth-child(2)::before { animation-delay: 1.35s; }
+  .home-workflow.in-view li:nth-child(3)::before { animation-delay: 2.7s; }
+  @media (width >= 48rem) {
+    .home-workflow li:not(:last-child)::before { background-size: 45% 100%; }
+  }
+
+}
+@keyframes consultation-flow {
+  from { background-position: -90% -90%; }
+  to { background-position: 190% 190%; }
+}

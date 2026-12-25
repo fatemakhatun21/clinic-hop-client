@@ -51,6 +51,8 @@ function Visit({ visit, reload }) {
       setBusy(false);
     }
   }
+  const blocked = visit.paymentStatus === undefined ? visit.paymentRequired === true || visit.feeMinor > 0 :
+    visit.paymentStatus !== "paid" || visit.status === "pending";
   return (
     <Card className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
@@ -62,21 +64,21 @@ function Visit({ visit, reload }) {
       </p>
       <div className="flex flex-wrap gap-2">
         {visit.status !== "cancelled" && <Button aria-expanded={open} variant="outline" onClick={() => setOpen(!open)}>{open ? "Close visit" : "View visit"}</Button>}
-        {["pending", "confirmed"].includes(visit.status) && <>
+        {!blocked && ["pending", "confirmed"].includes(visit.status) && <>
           <Button variant="secondary" disabled={busy || visit.attendance === "present"} onClick={() => act("present")}>Mark present</Button>
           <Button variant="secondary" disabled={busy || visit.attendance === "absent"} onClick={() => act("absent")}>Mark absent</Button>
-          <Button disabled={busy || visit.attendance !== "present" || (visit.status === "pending" && visit.paymentRequired)}
+          <Button disabled={busy || visit.attendance !== "present"}
             onClick={() => act("start")}>Start consultation</Button>
         </>}
-        {visit.status === "in_progress" && <Button disabled={busy} onClick={() => act("complete")}>Complete visit</Button>}
+        {!blocked && visit.status === "in_progress" && <Button disabled={busy} onClick={() => act("complete")}>Complete visit</Button>}
       </div>
-      {visit.status === "pending" && visit.paymentRequired && <p className="text-sm">Unpaid · Awaiting payment confirmation.{visit.holdExpiresAt && " Held until " + new Date(visit.holdExpiresAt).toLocaleString()}</p>}
-      {open && <Details visit={visit} path={path} />}
+      {blocked && ["pending", "confirmed", "in_progress"].includes(visit.status) && <p className="text-sm">Unpaid · Awaiting payment confirmation.{visit.holdExpiresAt && " Held until " + new Date(visit.holdExpiresAt).toLocaleString()}</p>}
+      {open && <Details visit={visit} blocked={blocked} path={path} />}
     </Card>
   );
 }
 
-function Details({ visit, path }) {
+function Details({ visit, path, blocked }) {
   const { data, error, reload } = useResource(path);
   if (!data) return <LoadState error={error} reload={reload} />;
   return (
@@ -86,7 +88,7 @@ function Details({ visit, path }) {
       <h3 className="font-semibold">Symptom log</h3>
       {!data.symptomLogs?.length && <p>No symptoms shared.</p>}
       {data.symptomLogs?.map((entry, index) => <p key={index}>{entry.recordedAt && time(entry.recordedAt) + " · "}{entry.text}</p>)}
-      {["prescription", "notes"].map(type => (
+      {(!blocked || visit.status === "completed") && ["prescription", "notes"].map(type => (
         <ClinicalDocument key={type} visit={visit} type={type} saved={data.documents?.[type]} />
       ))}
     </div>

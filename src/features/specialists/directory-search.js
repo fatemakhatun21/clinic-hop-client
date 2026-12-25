@@ -43,6 +43,7 @@ export function readDirectorySearch(params = {}, catalog = departments) {
     specialty: searchText(params.specialty),
     city: searchText(params.city),
     department,
+    unavailableDepartment: !!searchText(params.department) && !department,
     minFee: readFee(params.minFee),
     maxFee: readFee(params.maxFee),
     sort: sort?.value ?? directorySorts[0].value,

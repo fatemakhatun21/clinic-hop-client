@@ -57,7 +57,7 @@ export function Doctor({ row, save }) {
   return <>
     <strong>{account.name} · {account.email}</strong>
     <p>{row.reviewStatus} · {account.suspended ? "Suspended" : "Active account"} · Badge {enabled ? "enabled" : "disabled"}</p>
-    {row.approved && <p>Approved · {row.approved.specialization} · {row.approved.clinic}</p>}
+    {row.approved && <p>Approved · {row.approved.specialization} ({row.approved.departmentSlug || "legacy"}) · {row.approved.clinic}</p>}
     <div className="flex flex-wrap gap-2">
       <Suspension user={account} save={save} />
       {row.approved?.clinic && <Button variant="secondary" onClick={() => save(path,
@@ -65,7 +65,7 @@ export function Doctor({ row, save }) {
         {enabled ? "Disable" : "Enable"} badge</Button>}
     </div>
     {row.reviewStatus === "pending" && application && <div className="space-y-3 border-t pt-4">
-      <p>{application.specialization} · {application.experience} years · {application.qualifications}</p>
+      <p>{application.specialization} ({application.departmentSlug || "legacy"}) · {application.experience} years · {application.qualifications}</p>
       <p>{application.clinic} · {application.location} · License {application.licenseNumber}</p>
       <p>{application.bio}</p>
       {["license", "certificate"].map(file => <Credential key={file} path={path} file={file}

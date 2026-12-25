@@ -55,10 +55,10 @@ export function DirectoryResults({ result, filters }) {
           </span>
           <div>
             <h3 className="font-semibold">
-              {ready ? "No matching specialists" : status === "invalid" ? "Check your fee range" : "Directory data is currently unavailable"}
+              {ready ? "No matching specialists" : status === "inactive" ? "Department unavailable" : status === "invalid" ? "Check your fee range" : "Directory data is currently unavailable"}
             </h3>
             <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-              {ready ? "Try adjusting your search or clearing the filters." : status === "invalid" ? "Update the minimum or maximum fee and apply your filters again." : "Please apply your filters again or try later."}
+              {ready ? "Try adjusting your search or clearing the filters." : status === "inactive" ? <Link className="underline" href="/specialists">Browse active departments</Link> : status === "invalid" ? "Update the minimum or maximum fee and apply your filters again." : "Please apply your filters again or try later."}
             </p>
           </div>
         </Card>

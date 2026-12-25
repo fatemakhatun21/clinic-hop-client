@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { request } from "./api";
+import { request, useResource } from "./api";
 
 const fields = [
   ["specialization", "Specialization"], ["qualifications", "Qualifications"],
@@ -12,6 +12,11 @@ const fields = [
 ];
 
 export function ProfessionalProfile({ profile, reload }) {
+  const { data, error, reload: retry } = useResource("departments");
+  const choices = data?.rows ?? [];
+  const current = choices.find(row => profile.details.departmentSlug
+    ? row.slug === profile.details.departmentSlug
+    : row.name.toLowerCase() === profile.details.specialization?.trim().toLowerCase());
   const [busy, setBusy] = useState(false);
   async function submit(event) {
     event.preventDefault();
@@ -36,6 +41,14 @@ export function ProfessionalProfile({ profile, reload }) {
       <form onSubmit={submit}>
         <fieldset disabled={busy} className="min-w-0 space-y-5">
           <div className="grid gap-4 sm:grid-cols-2">
+            <label className="grid min-w-0 gap-2 text-sm font-medium">Department
+              <select key={current?.slug ?? ""} required name="departmentSlug" defaultValue={current?.slug ?? ""}
+                className="min-w-0 rounded-md border border-input bg-background px-3 py-2">
+                <option value="" disabled>{error ? "Departments unavailable" : !data ? "Loading…" : choices.length ? "Choose an active department" : "No active departments"}</option>
+                {choices.map(row => <option key={row.slug} value={row.slug}>{row.name}</option>)}
+              </select>
+            </label>
+            {error && <Button type="button" variant="outline" onClick={retry}>Retry departments</Button>}
             {fields.map(([name, label]) => (
               <label key={name} className="grid min-w-0 gap-2 text-sm font-medium">{label}
                 <Input name={name} defaultValue={profile.details[name]} required maxLength={180}

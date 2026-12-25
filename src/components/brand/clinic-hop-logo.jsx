@@ -20,7 +20,7 @@ export function ClinicHopLogo({
         unoptimized
       />
       {!iconOnly && (
-        <span className={cn("text-xl font-semibold tracking-tight", inverse ? "text-footer-foreground" : "text-foreground")}>
+        <span className={cn("font-heading text-xl font-extrabold tracking-tight", inverse ? "text-footer-foreground" : "text-foreground")}>
           Clinic<span className={inverse ? "text-footer-accent" : "text-primary"}>Hop</span>
         </span>
       )}

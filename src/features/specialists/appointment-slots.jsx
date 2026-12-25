@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { validFee } from "@/lib/consultation-fee";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PayNow } from "../payments/pay-now";
@@ -13,7 +14,8 @@ const time = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", hour: "2
 const day = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", dateStyle: "medium" });
 const input = "mt-1 block w-full rounded-md border border-input bg-background p-3";
 
-export function AppointmentSlots({ slots }) {
+export function AppointmentSlots({ slots: listed }) {
+  const slots = listed.filter(slot => slot.currency === "BDT" && validFee(slot.feeMinor));
   const { data, isPending } = authClient.useSession();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -51,7 +53,7 @@ export function AppointmentSlots({ slots }) {
     }
   }
 
-  return <Card className="self-start space-y-4 text-sm">
+  return <Card id="available-slots" className="scroll-mt-28 self-start space-y-4 text-sm">
     <h2 className="text-lg font-semibold">{booking ? "Reservation submitted" : "Available appointments"}</h2>
     {booking ? <div role="status" className="space-y-3">
       <p>Pending · Unpaid · {booking.currency} {(booking.feeMinor / 100).toFixed(2)}</p>

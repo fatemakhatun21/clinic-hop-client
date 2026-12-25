@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { minFee, maxFee, feeHint, parseFee, validFee } from "@/lib/consultation-fee";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -39,7 +40,9 @@ export function Schedule() {
     event.preventDefault();
     const { date, start, end, fee, mode } = Object.fromEntries(new FormData(event.currentTarget));
     if (end <= start) return toast.error("End time must be after start time.");
-    return change(editing ? "PUT" : "POST", editing?._id, { date, start, end, feeMinor: Math.round(Number(fee) * 100), mode });
+    const feeMinor = parseFee(fee);
+    if (feeMinor === null) return toast.error(feeHint);
+    return change(editing ? "PUT" : "POST", editing?._id, { date, start, end, feeMinor, mode });
   }
   if (!data) return <LoadState error={error} reload={reload} />;
   return (
@@ -59,7 +62,8 @@ export function Schedule() {
               </label>
             ))}
             <label className="grid min-w-0 gap-2">Fee (BDT)
-              <Input type="number" min="0.01" max="1000000" step="0.01" name="fee" required defaultValue={editing && editing.feeMinor / 100} />
+              <Input type="number" min={minFee} max={maxFee} step="0.01" name="fee" required defaultValue={editing && editing.feeMinor / 100} />
+              <span className="text-xs text-muted-foreground">{feeHint}</span>
             </label>
             <label className="grid min-w-0 gap-2">Mode
               <select name="mode" className="h-11 rounded-md border border-input bg-background px-3" defaultValue={editing?.mode}>
@@ -81,6 +85,7 @@ export function Schedule() {
             <div className="min-w-0 break-words text-sm">
               <p className="font-semibold">{localTime(slot.startsAt).slice(0, 10)} · {localTime(slot.startsAt).slice(11, 16)} – {localTime(slot.endsAt).slice(11, 16)}</p>
               <p>{slot.clinic} · {slot.mode === "online" ? "Online" : "In-person"} · BDT {(slot.feeMinor / 100).toFixed(2)}</p>
+              {!validFee(slot.feeMinor) && <p className="text-sm text-destructive">Outside the payment range. Unavailable for new bookings.</p>}
             </div>
             {slot.status === "available" && new Date(slot.startsAt).getTime() > now ? (
               <div className="flex flex-wrap gap-2">

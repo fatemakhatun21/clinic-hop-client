@@ -12,9 +12,9 @@ export function TestimonialSlider({ reviews }) {
 
   return (
     <Card role="region" aria-roledescription="carousel" aria-label="Patient testimonials" className="h-full">
-      <Quote aria-hidden="true" className="mb-4 size-5 text-primary" />
+      <Quote aria-hidden="true" className="mb-4 size-8 text-primary" />
       <figure aria-live="polite" aria-atomic="true">
-        <blockquote className="wrap-break-word leading-relaxed">{review.quote}</blockquote>
+        <blockquote className="font-heading text-lg wrap-break-word leading-relaxed">{review.quote}</blockquote>
         {review.author && <figcaption className="mt-3 wrap-break-word text-sm font-medium text-muted-foreground">{review.author}</figcaption>}
       </figure>
       {reviews.length > 1 && (
