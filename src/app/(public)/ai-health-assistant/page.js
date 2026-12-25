@@ -1,11 +1,7 @@
-import { RoutePlaceholder } from "@/features/foundation/route-placeholder";
+import { AssistantDemo } from "@/features/ai-assistant/assistant-demo";
 
-export const metadata = { title: "AI Health Assistant" };
+export const metadata = { title: "AI Health Assistant · Evaluator demo", robots: { index: false } };
 
 export default function Page() {
-  return (
-    <RoutePlaceholder title={"AI Health Assistant"}>
-      The assistant is currently unavailable. For health concerns, consult a qualified medical professional.
-    </RoutePlaceholder>
-  );
+  return <AssistantDemo />;
 }

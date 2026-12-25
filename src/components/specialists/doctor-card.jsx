@@ -5,7 +5,8 @@ import { Card } from "@/components/ui/card";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-export function DoctorCard({ doctor }) {
+export function DoctorCard({ doctor, locale = "en" }) {
+  const bn = locale === "bn";
   const { name, specialty, clinic, city, rating, verified, profileHref } = doctor;
   const location = [clinic, city].filter(Boolean).join(" · ");
 
@@ -15,7 +16,7 @@ export function DoctorCard({ doctor }) {
         <span className="grid size-11 place-items-center rounded-lg bg-accent text-accent-foreground">
           <Stethoscope aria-hidden="true" className="size-5" />
         </span>
-        {verified === true && <Badge>Verified specialist</Badge>}
+        {verified === true && <Badge>{bn ? "যাচাইকৃত বিশেষজ্ঞ" : "Verified specialist"}</Badge>}
       </div>
       <div className="min-w-0 wrap-break-word">
         <h3 className="text-lg font-semibold">{name}</h3>
@@ -27,11 +28,11 @@ export function DoctorCard({ doctor }) {
           </p>
         )}
         {doctor.consultationFee && <p className="mt-3 text-sm font-medium">{doctor.consultationFee}</p>}
-        {Number.isFinite(rating) && <p className="mt-3 text-sm font-medium">Patient rating {rating} out of 5</p>}
+        {Number.isFinite(rating) && <p className="mt-3 text-sm font-medium">{bn ? "রোগীদের রেটিং " + rating + "/5" : "Patient rating " + rating + " out of 5"}</p>}
       </div>
       {profileHref && (
         <Link href={profileHref} data-slot="button" className={cn(buttonVariants({ variant: "outline", className: "mt-auto self-start" }))}>
-          View profile<span className="sr-only"> for {name}</span>
+          {bn ? "প্রোফাইল দেখুন" : "View profile"}<span className="sr-only"> for {name}</span>
         </Link>
       )}
     </Card>
