@@ -15,7 +15,7 @@ export function DoctorCard({ doctor, locale = "en" }) {
     <Card className="flex h-full flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3">
         <DoctorAvatar image={doctor.profileImage} />
-        {verified === true && <Badge>{bn ? "যাচাইকৃত বিশেষজ্ঞ" : "Verified specialist"}</Badge>}
+        {verified === true && <Badge>{bn ? "অনুমোদিত ডেমো প্রোফাইল" : "Approved demo profile"}</Badge>}
       </div>
       <div className="min-w-0 wrap-break-word">
         <h3 className="text-lg font-semibold">{name}</h3>

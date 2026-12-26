@@ -1,5 +1,6 @@
 "use client";
 
+import { profileImage } from "@/lib/profile-image.mjs";
 import { Avatar } from "@base-ui/react/avatar";
 import { Menu } from "@base-ui/react/menu";
 import Link from "next/link";
@@ -47,7 +48,7 @@ export function AccountMenu({ user, onSelect }) {
     <Menu.Root>
       <Menu.Trigger disabled={busy} className="flex cursor-pointer items-center gap-2 rounded-lg p-1 hover:bg-muted">
         <Avatar.Root className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary">
-          <Avatar.Image src={user.image || undefined} alt="" referrerPolicy="no-referrer" className="size-full object-cover" />
+          <Avatar.Image src={user.image ? profileImage(user.image) : undefined} alt="" referrerPolicy="no-referrer" className="size-full object-cover" />
           <Avatar.Fallback>{user.name.slice(0, 1)}</Avatar.Fallback>
         </Avatar.Root>
         <span className="grid justify-items-start gap-0.5 text-sm">

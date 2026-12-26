@@ -25,11 +25,12 @@ export function DoctorProfile({ doctor, slots = [] }) {
           <div className="-mx-5 -mt-5 flex flex-wrap items-center gap-4 bg-linear-to-br from-secondary to-card p-5 sm:-mx-7 sm:-mt-7 sm:p-7">
             <DoctorAvatar image={profileImage} large />
             <div className="min-w-0 wrap-break-word">
-              {verified === true && <Badge>Verified specialist</Badge>}
+              {verified === true && <Badge>Approved demo profile</Badge>}
               <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">{name}</h1>
               <p className="mt-1 font-semibold text-primary">{specialty}</p>
             </div>
           </div>
+          <p className="mt-5 rounded-xl bg-secondary p-3 text-sm leading-relaxed">Approval applies only to this test profile. Qualifications and experience are examples. ClinicHop does not verify medical licences or provide care.</p>
           {doctor.bio && <p className="mt-5 wrap-anywhere text-sm leading-relaxed">{doctor.bio}</p>}
           <dl className="mt-6 grid gap-4 border-t border-border pt-5 sm:grid-cols-2">
             {facts.map(({ label, value }) => (
@@ -40,7 +41,7 @@ export function DoctorProfile({ doctor, slots = [] }) {
             ))}
           </dl>
           <section aria-labelledby="qualifications-title" className="mt-6 border-t border-border pt-5">
-            <h2 id="qualifications-title" className="font-semibold">Qualifications</h2>
+            <h2 id="qualifications-title" className="font-semibold">Sample qualifications</h2>
             {qualifications.length ? (
               <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-muted-foreground">
                 {qualifications.map((qualification) => <li key={qualification}>{qualification}</li>)}

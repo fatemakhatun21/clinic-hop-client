@@ -6,7 +6,7 @@ export function TrustAndFeedback({ metrics = [], reviews = [] }) {
   return (
     <section aria-labelledby="trust-title" className="border-y border-border bg-secondary/60">
       <div className="page-container home-band">
-        <h2 id="trust-title" className="text-section-title font-semibold">Trust metrics &amp; patient feedback</h2>
+        <h2 id="trust-title" className="text-section-title font-semibold">Demo activity &amp; feedback</h2>
         <div className="mt-6 grid gap-4 md:grid-cols-[2fr_3fr]">
           <Card className="h-full border-transparent bg-transparent">
             <BarChart3 aria-hidden="true" className="mb-4 size-8 text-primary" />
@@ -21,7 +21,7 @@ export function TrustAndFeedback({ metrics = [], reviews = [] }) {
                 ))}
               </dl>
             ) : (
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Verified consultation figures are currently unavailable.</p>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Demo consultation figures are currently unavailable.</p>
             )}
           </Card>
 

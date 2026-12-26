@@ -1,9 +1,10 @@
+import { apiOrigin } from "@/lib/api-origin.mjs";
 import "server-only";
 import { directoryPageHref, specialistHref } from "./directory-search";
 
 async function load(path) {
   try {
-    const url = new URL("/api/doctors" + path, process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000");
+    const url = new URL("/api/doctors" + path, apiOrigin);
     const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(8000) });
     if (response.status === 404) return { status: "missing" };
     if (response.ok) return { status: "ready", ...await response.json() };

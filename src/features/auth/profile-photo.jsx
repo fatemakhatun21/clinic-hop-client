@@ -1,5 +1,6 @@
 "use client";
 
+import { profileImage } from "@/lib/profile-image.mjs";
 import axios from "axios";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
@@ -54,7 +55,7 @@ export function ProfilePhoto({ register, error, upload, optional = false, curren
     <div className="min-w-0">
       <label htmlFor="register-photo" className="mb-1.5 block text-sm font-medium">Profile photo{optional && " (optional)"}</label>
       <div className="flex items-center gap-3">
-        {(preview || currentImage) && <Image unoptimized referrerPolicy="no-referrer" src={preview || currentImage} width={52} height={52} alt="Selected profile preview" className="size-13 shrink-0 rounded-full object-cover" />}
+        {(preview || currentImage) && <Image unoptimized referrerPolicy="no-referrer" src={preview || profileImage(currentImage)} width={52} height={52} alt="Selected profile preview" className="size-13 shrink-0 rounded-full object-cover" />}
         <input
           id="register-photo"
           type="file"

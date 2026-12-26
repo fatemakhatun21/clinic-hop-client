@@ -4,7 +4,7 @@ import { Card } from "@/components/ui/card";
 const standards = [
   {
     title: "Credential review",
-    description: "Provider identity and qualifications should be reviewed before a profile receives a verified label.",
+    description: "Admin approval is part of the demo workflow. It does not certify medical qualifications.",
     Icon: ClipboardCheck,
   },
   {

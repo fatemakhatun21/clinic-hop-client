@@ -12,7 +12,7 @@ export const copy = {
     intro: "Choose a question below. The department is preset for this exercise.",
     thinking: "Selecting an explanation…", unavailable: "The assistant could not return an approved answer.",
     limit: "Request limit reached. Wait a minute and retry.", timeout: "Gemini took too long to respond.",
-    directory: "Live specialist directory", browse: "Browse department", empty: "No verified specialists listed here yet.",
+    directory: "Live specialist directory", browse: "Browse department", empty: "No approved demo profiles listed here yet.",
     loadingDoctors: "Checking specialist listings…", directoryError: "Listings unavailable. This department may be inactive.",
     source: "These are live ClinicHop listings for the example department. Gemini does not select doctors.",
     topics: "Suggested questions", you: "Evaluator", bot: "Assistant",

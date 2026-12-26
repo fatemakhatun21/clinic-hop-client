@@ -86,7 +86,7 @@ export function AvailabilityCards() {
         action={online ? "View available slots" : "Explore specialists"} />
       <VisitPanel label="In-person care"
         value={ready ? inPersonCount + (inPersonCount === 1 ? " specialist" : " specialists") : fallback}
-        detail={ready ? "Verified with open clinic slots" : hint}
+        detail={ready ? "Approved profiles with demo slots" : hint}
         href={DIRECTORY_PATH} action="Explore specialists" />
     </>
   );

@@ -55,7 +55,7 @@ export function AppointmentSlots({ slots: listed }) {
   }
 
   return <Card id="available-slots" className="min-w-0 scroll-mt-28 self-start space-y-4 border-t-4 border-t-primary text-sm shadow-panel">
-    <h2 className="flex items-center gap-3 text-xl font-semibold"><CalendarDays className="size-6 shrink-0 text-primary" aria-hidden />{booking ? "Reservation submitted" : "Available appointments"}</h2>
+    <h2 className="flex items-center gap-3 text-xl font-semibold"><CalendarDays className="size-6 shrink-0 text-primary" aria-hidden />{booking ? "Demo reservation submitted" : "Available demo appointments"}</h2>
     {booking ? <div role="status" className="space-y-3 rounded-xl bg-secondary p-4">
       <p>Pending · Unpaid · {booking.currency} {(booking.feeMinor / 100).toFixed(2)}</p>
       <p>Held until {time.format(new Date(booking.holdExpiresAt))} Dhaka time.
@@ -83,12 +83,12 @@ export function AppointmentSlots({ slots: listed }) {
             <Link href="/login" className="font-semibold text-primary underline">Sign in as a Patient to book</Link> :
             data.user.role !== "patient" || data.user.suspended ? <p>Booking requires an active Patient account.</p> :
             <>
-              <label className="block">Symptoms or reason for consultation
+              <label className="block">Fictional symptoms or reason for consultation
                 <textarea className={input} name="symptoms" required maxLength={1500} rows={3} /></label>
-              <label className="block">Relevant history or medicines (optional)
+              <label className="block">Fictional history or medicines (optional)
                 <textarea className={input} name="history" maxLength={2000} rows={2} /></label>
-              <p className="text-muted-foreground">Shared with the assigned specialist. This unpaid hold lasts up to 15 minutes or until the visit starts. Payment uses the SSLCommerz sandbox.</p>
-              <Button type="submit" className="w-full" disabled={!selected || busy}>{busy ? "Reserving…" : "Reserve appointment"}</Button>
+              <p className="text-muted-foreground">Use made-up details only. The assigned demo operator can read them. This unpaid hold lasts up to 15 minutes or until the visit starts. Payment uses the SSLCommerz sandbox.</p>
+              <Button type="submit" className="w-full" disabled={!selected || busy}>{busy ? "Reserving…" : "Reserve demo appointment"}</Button>
             </>}
         </form>}
       <Button variant="outline" className="w-full" disabled={busy} onClick={() => router.refresh()}>Refresh availability</Button>
