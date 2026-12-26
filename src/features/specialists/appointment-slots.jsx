@@ -17,7 +17,7 @@ const time = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", hour: "2
 const day = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", dateStyle: "medium" });
 const input = "mt-1 block w-full rounded-md border border-input bg-background p-3";
 
-export function AppointmentSlots({ slots: listed }) {
+export function AppointmentSlots({ slots: listed, followUpOf, refresh }) {
   const now = useSlotClock(listed);
   const slots = listed.filter(slot => slot.currency === "BDT" && validFee(slot.feeMinor));
   const { data, isPending } = authClient.useSession();
@@ -34,7 +34,8 @@ export function AppointmentSlots({ slots: listed }) {
     if (slotStatus(selected) !== "available") {
       setSelection("");
       setError("This slot has expired. Choose another time.");
-      router.refresh();
+      if (refresh) refresh();
+      else router.refresh();
       return;
     }
     const form = new FormData(event.currentTarget);
@@ -44,17 +45,17 @@ export function AppointmentSlots({ slots: listed }) {
       const response = await authenticatedFetch("/api/patient/appointments", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ slotId: selected.id, version: selected.version,
-          symptoms: form.get("symptoms"), history: form.get("history") }),
+          symptoms: form.get("symptoms"), history: form.get("history"), followUpOf }),
       });
       if (response.ok) {
         setBooking(await response.json());
-        router.refresh();
+        if (!followUpOf) router.refresh();
       } else if ([404, 409].includes(response.status)) {
         setSelection("");
         setError("This slot changed, is unavailable or overlaps another appointment. Choose a different time.");
-        router.refresh();
+        if (!followUpOf) router.refresh();
       } else if (response.status === 400) setError("Check your symptoms and consultation details.");
-      else if ([401, 403].includes(response.status)) setError("Sign in with an active Patient account to book.");
+      else if ([401, 403].includes(response.status)) setError("Booking requires active, individual patient and doctor accounts.");
       else throw new Error();
     } catch {
       setError("We couldn’t verify the result. Check My appointments before retrying.");
@@ -101,7 +102,7 @@ export function AppointmentSlots({ slots: listed }) {
               <Button type="submit" className="w-full" disabled={!selected || busy}>{busy ? "Reserving…" : "Reserve demo appointment"}</Button>
             </>}
         </form>}
-      <Button variant="outline" className="w-full" disabled={busy} onClick={() => router.refresh()}>Refresh availability</Button>
+      <Button variant="outline" className="w-full" disabled={busy} onClick={refresh ?? (() => router.refresh())}>Refresh availability</Button>
     </>}
   </Card>;
 }

@@ -2,6 +2,8 @@ import { modeLabel } from "@/lib/consultation-slot.mjs";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { DocumentDownload } from "@/components/dashboard/document-download";
+import { Prescriptions } from "@/components/dashboard/clinical-record";
+import { ClinicalAction } from "./clinical-actions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -100,38 +102,63 @@ function Details({ visit, path, blocked }) {
       {!data.symptomLogs?.length && <p>No symptoms shared.</p>}
       {data.symptomLogs?.map((entry, index) => <p key={index}>{entry.recordedAt && time(entry.recordedAt) + " · "}{entry.text}</p>)}
       {(!blocked || visit.status === "completed") && ["prescription", "notes"].map(type => (
-        <ClinicalDocument key={type} visit={visit} type={type} saved={data.documents?.[type]} />
+        <ClinicalDocument key={type} visit={visit} type={type} saved={data.documents?.[type]}
+          data={data} path={path} blocked={blocked} />
       ))}
+      {visit.status === "completed" && (!blocked || data.followUp) &&
+        <ClinicalAction path={path} followUp={data.followUp} />}
     </div>
   );
 }
 
-function ClinicalDocument({ visit, type, saved }) {
+function ClinicalDocument({ visit, type, saved, data, path, blocked }) {
+  const [versions, setVersions] = useState(data.prescriptions ?? []);
+  const [revision, setRevision] = useState(data.documentRevisions?.[type] ?? 0);
   const [issued, setIssued] = useState(!!saved?.issuedAt);
   const [busy, setBusy] = useState(false);
   const [text, setText] = useState(saved?.text || "");
   const [confirm, setConfirm] = useState(null);
   const [hasDraft, setHasDraft] = useState(!!saved?.text && !saved.issuedAt);
   const title = type === "notes" ? "Consultation notes" : "Prescription";
+  if (type === "prescription" && versions.length) return <>
+    <Prescriptions items={versions} id={visit._id} role="operator" />
+    {!blocked && <ClinicalAction path={path} current={versions.at(-1)} onIssued={setVersions} />}
+  </>;
   if (!issued && visit.status !== "in_progress") return null;
+  async function reuse() {
+    setBusy(true);
+    try {
+      const previous = await request(path + "/previous-prescription");
+      setText(previous.text);
+      toast.success("Copied v" + previous.version + ". Review and save this new draft.");
+    } catch (error) {
+      toast.error(error.status === 404 ? "No eligible previous prescription." : error.message);
+    } finally {
+      setBusy(false);
+    }
+  }
   async function save(issue) {
     setBusy(true);
     try {
-      const path = root + "/" + visit._id + "/documents/" + type;
+      const endpoint = path + "/documents/" + type;
       if (confirm === "discard") {
-        await request(path, "DELETE");
+        await request(endpoint, "DELETE", { revision });
+        setRevision(revision + 1);
         setText("");
         setHasDraft(false);
         setConfirm(null);
         toast.success("Draft discarded.");
         return;
       }
-      await request(path, "PUT", { text, issue });
+      await request(endpoint, "PUT", { text, issue, revision });
+      setRevision(revision + 1);
+      if (issue && type === "prescription") setVersions((await request(path)).prescriptions);
       setHasDraft(!issue);
       setIssued(issue);
+      setConfirm(null);
       toast.success(issue ? "Document issued." : "Draft saved.");
     } catch (error) {
-      toast.error(error.message);
+      toast.error(error.status === 409 ? "Document changed or locked. Reopen the visit before retrying." : error.message);
     } finally {
       setBusy(false);
     }
@@ -143,6 +170,9 @@ function ClinicalDocument({ visit, type, saved }) {
         <p className="whitespace-pre-wrap">{text}</p>
         <DocumentDownload role="operator" id={visit._id} type={type} />
       </> : <>
+        {type === "prescription" && data.followUpOf && !hasDraft && !text && (
+          <Button variant="outline" disabled={busy} onClick={reuse}>Use previous prescription</Button>
+        )}
         <textarea className="w-full rounded-md border border-input bg-background p-3" rows={5} aria-label={title}
           maxLength={5000} disabled={!!confirm || busy} value={text} onChange={event => setText(event.target.value)} />
         {confirm && <p>{confirm === "discard" ? "Discard the saved draft and any unsaved edits?" :

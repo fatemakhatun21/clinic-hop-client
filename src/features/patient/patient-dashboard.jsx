@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { CalendarDays, CircleCheck, LayoutGrid, ReceiptText, UserRound } from "lucide-react";
+import { CalendarDays, CircleCheck, ClipboardList, LayoutGrid, ReceiptText, UserRound } from "lucide-react";
+import { MedicalHistory } from "./medical-history";
 import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -16,6 +17,7 @@ const home = "/dashboard/patient";
 const navigation = [
   { id: "overview", label: "Overview", href: home, icon: LayoutGrid },
   { id: "appointments", label: "My appointments", href: home + "/appointments", icon: CalendarDays },
+  { id: "history", label: "Medical history", href: home + "/history", icon: ClipboardList },
   { id: "payments", label: "Payment history", href: home + "/payments", icon: ReceiptText },
   { id: "profile", label: "Profile settings", href: "/profile", icon: UserRound },
 ];
@@ -54,6 +56,7 @@ function PatientData({ path, page, view, number, setNumber, refresh, refetch }) 
   }, [status, router]);
 
   if (!data && !error) return <Card role="status" className="motion-safe:animate-pulse">Loading your information…</Card>;
+  if (status === 403) return <Card role="alert">This account cannot access these records. Use an individual patient account.</Card>;
   if (error) return (
     <Card><p role="alert">We couldn’t load this page.</p><Button className="mt-4" onClick={refresh}>Try again</Button></Card>
   );
@@ -62,12 +65,12 @@ function PatientData({ path, page, view, number, setNumber, refresh, refetch }) 
 
   return (
     <>
-      <Card className="divide-y divide-border py-0 sm:py-0">
+      {page === "history" ? <MedicalHistory items={data.items} /> : <Card className="divide-y divide-border py-0 sm:py-0">
         {data.items.map(item => page === "appointments"
           ? <Appointment key={item._id} item={item} refresh={refresh} />
           : <Payment key={item._id} item={item} />)}
         {!data.items.length && <Empty payments={page === "payments"} view={view} />}
-      </Card>
+      </Card>}
       {(number > 1 || data.hasMore) && (
         <div className="flex items-center justify-between text-sm">
           <Button variant="outline" disabled={number === 1} onClick={() => setNumber(number - 1)}>Previous</Button>
