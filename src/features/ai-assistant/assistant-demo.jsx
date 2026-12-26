@@ -14,7 +14,7 @@ import { copy } from "./copy";
 export function AssistantDemo() {
   const [locale, setLocale] = useState("en");
   const { data, isPending, error, refetch } = authClient.useSession();
-  const t = { ...copy[locale], ...(!data?.user ? copy[locale].guide : {}) };
+  const t = { ...copy[locale], ...(!data?.user || data.user.role === "patient" ? copy[locale].patient : {}) };
   return <div lang={locale} className="page-container space-y-5 py-8 md:py-10 [&_button]:h-auto [&_button]:min-h-11 [&_button]:max-w-full [&_button]:whitespace-normal">
     <header className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-border bg-linear-to-br from-secondary to-card p-5 shadow-panel sm:p-9">
       <div><p className="mb-3 flex items-center gap-2 text-sm font-semibold text-primary"><Bot aria-hidden className="size-9 shrink-0 rounded-xl bg-primary p-2 text-primary-foreground" />{t.eyebrow}</p>
@@ -32,26 +32,31 @@ export function AssistantDemo() {
     {isPending ? <p role="status">{t.loading}</p> : error ? <Button onClick={() => refetch()}>{t.retry}</Button> :
       !data?.user ? <Card className="grid justify-items-center gap-5 py-10 text-center sm:py-12"><LockKeyhole aria-hidden className="size-14 rounded-full bg-secondary p-4 text-primary" /><p className="max-w-xl leading-relaxed">{t.restricted}</p>
         <Link className="rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground hover:bg-primary-hover" href="/login">{t.signIn}</Link></Card> :
-        <Evaluator key={data.session.id} locale={locale} t={t} patient={data.user.role === "patient"} />}
+        <Conversation key={data.session.id} locale={locale} t={copy[locale]} patient={data.user.role === "patient"} />}
   </div>;
 }
 
-function Evaluator({ locale, t: base, patient }) {
+function Conversation({ locale, t: base, patient }) {
   const [catalog, setCatalog] = useState(null);
   const [version, setVersion] = useState(0);
   const [accepted, setAccepted] = useState(false);
   const [selection, setSelection] = useState(0);
-  const t = catalog?.guide ? { ...base, ...base.guide, ...(catalog.gemini ? base.gemini : {}) } : base;
+  const t = catalog?.education ? { ...base, ...base.guide, ...base.patient }
+    : catalog?.guide ? { ...base, ...base.guide, ...(catalog.gemini ? base.gemini : {}) } : base;
 
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
-    authenticatedFetch("/api/assistant/catalog", { signal })
+    authenticatedFetch(patient ? "/api/assistant/guide/catalog" : "/api/assistant/catalog", { signal })
       .then(async res => {
-        if (res.status === 403 && patient) {
-          const guide = await authenticatedFetch("/api/assistant/guide/catalog", { signal });
-          if (!signal.aborted && guide.ok) return setCatalog({ ...await guide.json(), guide: true });
-          res = guide;
+        if (patient && res.ok) {
+          const guide = await res.json();
+          if (!guide.education && !guide.gemini) {
+            const local = await authenticatedFetch("/api/assistant/catalog", { signal });
+            if (local.ok) return setCatalog(await local.json());
+          }
+          if (!signal.aborted) setCatalog({ ...guide, guide: true });
+          return;
         }
         const result = res.ok ? await res.json() : [401, 403].includes(res.status) ? "restricted" : "error";
         if (!signal.aborted) setCatalog(result);
@@ -71,15 +76,17 @@ function Evaluator({ locale, t: base, patient }) {
     <Button type="submit">{t.start}</Button>
   </form></Card>;
 
-  const scenario = catalog.scenarios[selection];
+  const cases = catalog.education ? [{ id: "general", title: { en: "General health", bn: "সাধারণ স্বাস্থ্য" } }, ...catalog.scenarios] : catalog.scenarios;
+  const scenario = cases[selection];
   return <>
     <fieldset className="min-w-0"><legend className="mb-3 font-semibold">{t.scenario}</legend>
-      <div className="flex flex-wrap gap-2">{catalog.scenarios.map((item, i) =>
+      <div className="flex flex-wrap gap-2">{cases.map((item, i) =>
         <Button key={item.id} variant={selection === i ? "default" : "outline"} aria-pressed={selection === i}
           onClick={() => setSelection(i)}>{item.title[locale]}</Button>)}</div>
     </fieldset>
-    <GuidedChat key={scenario.id + locale} {...{ scenario, locale, t }} topics={catalog.topics} guide={catalog.guide} gemini={catalog.gemini}
+    <GuidedChat key={scenario.id + locale} {...{ scenario, locale, t }} topics={scenario.id === "general" ? t.examples : catalog.topics}
+      education={catalog.education} guide={catalog.guide} gemini={catalog.gemini}
       deny={() => setCatalog("restricted")} />
-    <DepartmentMatches key={scenario.id} department={scenario.department} t={t} locale={locale} />
+    {!catalog.education && <DepartmentMatches key={scenario.id} department={scenario.department} t={t} locale={locale} />}
   </>;
 }

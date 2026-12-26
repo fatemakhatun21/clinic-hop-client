@@ -1,5 +1,25 @@
+const examples = [
+  { id: "pressure", label: { en: "What does blood pressure measure?", bn: "রক্তচাপ দিয়ে কী বোঝা যায়?" } },
+  { id: "heart", label: { en: "What does cardiology cover?", bn: "হৃদরোগ বিভাগ কী নিয়ে কাজ করে?" } },
+  { id: "sleep", label: { en: "Why is sleep important?", bn: "ঘুম কেন গুরুত্বপূর্ণ?" } },
+];
+
 export const copy = {
   en: {
+    patient: {
+      examples, eyebrow: "Health education · 18+", signIn: "Sign in as a patient",
+      warning: "General information and fictional examples only. AI can make mistakes. It cannot diagnose, prescribe or replace professional medical advice.",
+      restricted: "Ask general health questions or explore a fictional case with a patient account.",
+      consent: "I am at least 18 and will use only general questions or fictional examples.",
+      privacy: "Groq receives your question, up to two previous questions and the selected example. Groq may retain data for safety monitoring. Never include real medical records or identifying details.",
+      start: "Start chat", scenario: "Choose a topic or fictional case", chat: "Health chat",
+      intro: "Type a general question or choose an example. You can ask follow-up questions here.",
+      ask: "Your question", send: "Send question", reminder: "No names, contact details or personal health history. Up to 360 characters.",
+      bot: "AI health educator", safety: "Safety notice", thinking: "Preparing an explanation…",
+      decline: "Please ask a general health question without personal details. For individual symptoms or treatment, speak with a licensed clinician.",
+      timeout: "The assistant took too long to respond.", unavailable: "The assistant is unavailable. Please try again later.",
+      source: "Approved demo profiles with open slots in this department. Availability can change.",
+    },
     gemini: {
       restricted: "Gemini · Fictional case workshop for approved adult evaluators",
       consent: "I am 18 or older, evaluating professionally and using only fictional examples.",
@@ -25,13 +45,27 @@ export const copy = {
     start: "Start evaluation", scenario: "Choose a fictional scenario", chat: "Guided conversation", clear: "Clear conversation",
     intro: "Choose a question below. The department is preset for this exercise.",
     thinking: "Selecting an explanation…", unavailable: "The assistant could not return an approved answer.",
-    limit: "Request limit reached. Wait a minute and retry.", timeout: "Gemini took too long to respond.",
+    limit: "Request limit reached. Please try again later.", timeout: "Gemini took too long to respond.",
     directory: "Available demo specialists", browse: "Browse department", empty: "No approved profiles with open slots in this department right now.",
     loadingDoctors: "Checking specialist listings…", directoryError: "Listings unavailable. This department may be inactive.",
     source: "These are live ClinicHop listings for the example department. Gemini does not select doctors.",
     topics: "Suggested questions", you: "Evaluator", bot: "Assistant",
   },
   bn: {
+    patient: {
+      examples, eyebrow: "স্বাস্থ্য শিক্ষা · ১৮+", signIn: "রোগী হিসেবে লগইন করুন",
+      warning: "শুধু সাধারণ তথ্য ও কাল্পনিক উদাহরণ। এআই ভুল করতে পারে। এটি রোগ নির্ণয়, ওষুধ নির্ধারণ বা চিকিৎসকের পরামর্শের বিকল্প নয়।",
+      restricted: "রোগীর অ্যাকাউন্ট দিয়ে সাধারণ স্বাস্থ্য প্রশ্ন করুন বা কাল্পনিক উদাহরণ দেখুন।",
+      consent: "আমার বয়স অন্তত ১৮ এবং আমি শুধু সাধারণ প্রশ্ন বা কাল্পনিক উদাহরণ ব্যবহার করব।",
+      privacy: "বর্তমান প্রশ্ন, আগের সর্বোচ্চ দুটি প্রশ্ন ও নির্বাচিত উদাহরণ Groq-তে পাঠানো হয়। নিরাপত্তার জন্য তথ্য সংরক্ষিত হতে পারে। চিকিৎসার নথি বা পরিচয় দেবেন না।",
+      start: "চ্যাট শুরু করুন", scenario: "বিষয় বা কাল্পনিক উদাহরণ বাছুন", chat: "স্বাস্থ্য আলোচনা",
+      intro: "সাধারণ প্রশ্ন লিখুন বা একটি উদাহরণ বাছুন। এরপর আরও প্রশ্ন করতে পারেন।",
+      ask: "আপনার প্রশ্ন", send: "প্রশ্ন পাঠান", reminder: "নাম, যোগাযোগের তথ্য বা ব্যক্তিগত চিকিৎসার ইতিহাস দেবেন না। সর্বোচ্চ ৩৬০ অক্ষর।",
+      bot: "এআই স্বাস্থ্য সহকারী", safety: "নিরাপত্তা বার্তা", thinking: "ব্যাখ্যা তৈরি হচ্ছে…",
+      decline: "ব্যক্তিগত তথ্য ছাড়া সাধারণ স্বাস্থ্য প্রশ্ন করুন। নিজের উপসর্গ বা চিকিৎসা নিয়ে নিবন্ধিত চিকিৎসকের সঙ্গে কথা বলুন।",
+      timeout: "উত্তর পেতে বেশি সময় লাগছে।", unavailable: "সহকারী এখন পাওয়া যাচ্ছে না। পরে আবার চেষ্টা করুন।",
+      source: "এই বিভাগে খালি সময়সহ অনুমোদিত ডেমো প্রোফাইল। সময় পরিবর্তন হতে পারে।",
+    },
     gemini: {
       restricted: "জেমিনি · অনুমোদিত প্রাপ্তবয়স্ক মূল্যায়নকারীদের জন্য কাল্পনিক উদাহরণ",
       consent: "আমি ১৮ বা তার বেশি বয়সী এবং পেশাগত মূল্যায়নে শুধু কাল্পনিক উদাহরণ ব্যবহার করব।",
@@ -57,7 +91,7 @@ export const copy = {
     start: "মূল্যায়ন শুরু করুন", scenario: "একটি কাল্পনিক উদাহরণ বাছুন", chat: "নির্দেশিত কথোপকথন", clear: "কথোপকথন মুছুন",
     intro: "নিচের প্রশ্ন থেকে একটি বেছে নিন। এই অনুশীলনের বিভাগ আগে থেকেই নির্ধারিত।",
     thinking: "ব্যাখ্যা বাছাই করা হচ্ছে…", unavailable: "অনুমোদিত উত্তর পাওয়া যায়নি।",
-    limit: "অনুরোধের সীমা শেষ। এক মিনিট পরে আবার চেষ্টা করুন।", timeout: "জেমিনির উত্তর পেতে দেরি হচ্ছে।",
+    limit: "অনুরোধের সীমা শেষ। পরে আবার চেষ্টা করুন।", timeout: "জেমিনির উত্তর পেতে দেরি হচ্ছে।",
     directory: "খালি সময়সহ ডেমো বিশেষজ্ঞ", browse: "বিভাগ দেখুন", empty: "এই বিভাগে এখন কোনো অনুমোদিত ডেমো প্রোফাইলে খালি সময় নেই।",
     loadingDoctors: "বিশেষজ্ঞদের তালিকা দেখা হচ্ছে…", directoryError: "তালিকা পাওয়া যাচ্ছে না। বিভাগটি নিষ্ক্রিয় থাকতে পারে।",
     source: "এটি উদাহরণের বিভাগ অনুযায়ী ক্লিনিকহপের বর্তমান তালিকা। জেমিনি চিকিৎসক নির্বাচন করে না।",

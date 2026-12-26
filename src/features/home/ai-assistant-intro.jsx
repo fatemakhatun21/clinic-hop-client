@@ -11,13 +11,13 @@ export function AiAssistantIntro() {
         <div>
           <h2 id="assistant-title" className="text-section-title font-semibold text-foreground">AI Health Assistant</h2>
           <p className="mt-2 max-w-[58ch] text-sm leading-relaxed">
-            Use a fictional example to explore a department, prepare questions and find matching demo specialists.
+            Ask general health questions or explore fictional symptoms and related medical specialties.
           </p>
           <p className="mt-3 max-w-[58ch] text-sm leading-relaxed text-foreground">
             <strong>Medical disclaimer.</strong> This educational demo cannot assess symptoms or replace professional care. In an emergency, contact local emergency services immediately.
           </p>
           <Link href="/ai-health-assistant" data-slot="button" className={cn(buttonVariants({ variant: "outline", className: "mt-5 w-fit" }))}>
-            About the demo <ArrowRight aria-hidden="true" />
+            Open health assistant <ArrowRight aria-hidden="true" />
           </Link>
         </div>
         <figure className="rounded-2xl border border-primary/15 bg-card p-4 text-sm leading-relaxed shadow-panel sm:p-5">
@@ -25,10 +25,10 @@ export function AiAssistantIntro() {
             <Bot aria-hidden="true" className="size-5" /> Educational chat preview
           </figcaption>
           <p className="ml-auto w-fit max-w-[90%] rounded-2xl rounded-br-sm bg-primary px-4 py-2 text-primary-foreground">
-            <span className="sr-only">Question. </span>How do I find a specialist in my city?
+            <span className="sr-only">Question. </span>What does dermatology cover?
           </p>
           <p className="mt-3 max-w-[94%] rounded-2xl rounded-bl-sm bg-secondary px-4 py-3">
-            <span className="sr-only">Answer. </span>Enter your city in the homepage search. Add a specialty to narrow the results, then select “Find specialists”.
+            <span className="sr-only">Answer. </span>Dermatology focuses on the skin, hair and nails. It includes the study of concerns such as itching and rashes.
           </p>
         </figure>
       </Card>

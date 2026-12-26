@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { authenticatedFetch } from "@/lib/authenticated-fetch";
+import { DepartmentMatches } from "./department-matches";
 
-export function GuidedChat({ scenario, locale, topics, t, deny, guide, gemini }) {
+export function GuidedChat({ scenario, locale, topics, t, deny, guide, gemini, education }) {
+  const [draft, setDraft] = useState("");
   const [turns, setTurns] = useState([]);
   const active = useRef(null);
   const log = useRef(null);
@@ -15,6 +17,7 @@ export function GuidedChat({ scenario, locale, topics, t, deny, guide, gemini })
   function clear() {
     active.current?.abort();
     active.current = null;
+    setDraft("");
     setTurns([]);
   }
 
@@ -26,9 +29,13 @@ export function GuidedChat({ scenario, locale, topics, t, deny, guide, gemini })
     const turn = { topic };
     setTurns([...previous, { topic, loading: true }]);
     try {
-      const res = await authenticatedFetch(guide ? "/api/assistant/guide/chat" : "/api/assistant/chat", {
+      const endpoint = education ? "/api/assistant/guide/questions" : guide ? "/api/assistant/guide/chat" : "/api/assistant/chat";
+      const res = await authenticatedFetch(endpoint, {
         method: "POST", signal: controller.signal, headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ scenario: scenario.id, topic: topic.id, locale, accepted: true,
+        body: JSON.stringify(education ? {
+          scenario: scenario.id, question: topic.label[locale], locale, accepted: true,
+          previous: previous.filter(item => item.educational).slice(-2).map(item => item.topic.label[locale]),
+        } : { scenario: scenario.id, topic: topic.id, locale, accepted: true,
           ...(gemini && { previous: previous.filter(turn => turn.text).slice(-3).map(turn => turn.topic.id) }),
         }),
       });
@@ -40,7 +47,12 @@ export function GuidedChat({ scenario, locale, topics, t, deny, guide, gemini })
         if (gemini && result.model !== "gemini") throw new Error();
         turn.text = result.text;
         if (gemini) turn.next = result.next;
-        if (guide) turn.source = result.model ? t.model : t.authored;
+        if (education) {
+          turn.educational = result.kind === "education";
+          turn.text = turn.educational ? result.text : result.kind === "emergency" ? t.emergency : t.decline;
+          turn.source = turn.educational ? t.bot : t.safety;
+          if (turn.educational) turn.department = result.department;
+        } else if (guide) turn.source = result.model ? t.model : t.authored;
       }
     } catch {
       turn.error = t.unavailable;
@@ -52,12 +64,12 @@ export function GuidedChat({ scenario, locale, topics, t, deny, guide, gemini })
     }
   }
 
-  return <Card className="space-y-5 shadow-panel">
+  return <><Card className="space-y-5 shadow-panel">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <h2 className="text-xl font-semibold">{t.chat}</h2>
-      <Button variant="outline" disabled={!turns.length} onClick={clear}>{t.clear}</Button>
+      <Button variant="outline" disabled={!turns.length && !draft} onClick={clear}>{t.clear}</Button>
     </div>
-    <p className="rounded-xl border-l-4 border-primary bg-secondary p-4 font-medium">{scenario.story[locale]}</p>
+    {scenario.story && <p className="rounded-xl border-l-4 border-primary bg-secondary p-4 font-medium">{scenario.story[locale]}</p>}
     <div ref={log} role="log" aria-label={t.chat} className="max-h-80 space-y-4 overflow-y-auto rounded-xl bg-background p-4 text-sm leading-relaxed">
       {!turns.length && <p className="text-muted-foreground">{t.intro}</p>}
       {turns.map((turn, index) => <div key={index} className="space-y-3">
@@ -72,6 +84,19 @@ export function GuidedChat({ scenario, locale, topics, t, deny, guide, gemini })
         </div>
       </div>)}
     </div>
+    {education && <form className="grid gap-2" onSubmit={event => {
+      event.preventDefault();
+      if (!draft.trim() || active.current) return;
+      ask({ label: { [locale]: draft.trim() } });
+      setDraft("");
+    }}>
+      <label htmlFor="health-question" className="font-semibold">{t.ask}</label>
+      <input id="health-question" autoComplete="off" spellCheck={false} required maxLength={360} value={draft}
+        onChange={event => setDraft(event.target.value)} aria-describedby="health-privacy"
+        className="min-h-12 min-w-0 rounded-xl border border-input bg-background px-3 text-foreground" />
+      <p className="text-sm text-muted-foreground" id="health-privacy">{t.reminder}</p>
+      <Button type="submit" disabled={!!last?.loading || !draft.trim()} className="w-fit">{t.send}</Button>
+    </form>}
     <fieldset className="min-w-0 border-t pt-4">
       <legend className="pr-3 text-sm font-semibold">{t.topics}</legend>
       <div className="flex flex-wrap gap-2">
@@ -81,5 +106,7 @@ export function GuidedChat({ scenario, locale, topics, t, deny, guide, gemini })
         <Button variant="outline" className="h-auto max-w-full py-2 text-left whitespace-normal" key={topic.id}
           disabled={!!last?.loading} onClick={() => ask(topic)}>{topic.label[locale]}</Button>)}</div>
     </fieldset>
-  </Card>;
+  </Card>
+    {education && last?.department && <DepartmentMatches key={last.department} department={last.department} t={t} locale={locale} />}
+  </>;
 }

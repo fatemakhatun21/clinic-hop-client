@@ -7,6 +7,9 @@ import { specialistHref } from "../specialists/directory-search";
 import { minFee, validFee } from "@/lib/consultation-fee";
 
 const departments = {
+  cardiology: { en: "Cardiology", bn: "হৃদরোগ" },
+  pediatrics: { en: "Pediatrics", bn: "শিশুরোগ" },
+  "general-medicine": { en: "General Medicine", bn: "সাধারণ চিকিৎসা" },
   dermatology: { en: "Dermatology", bn: "চর্মরোগ" },
   orthopedics: { en: "Orthopedics", bn: "অর্থোপেডিকস" },
   neurology: { en: "Neurology", bn: "স্নায়ুরোগ" },
@@ -31,7 +34,7 @@ export function DepartmentMatches({ department, t, locale }) {
   }, [query, version]);
 
   return <section className="space-y-3">
-    <h2 className="text-xl font-semibold">{locale === "bn" ? "উদাহরণের জন্য প্রস্তাবিত বিভাগ" : "Suggested department for this example"} · {label}</h2>
+    <h2 className="text-xl font-semibold">{locale === "bn" ? "সংশ্লিষ্ট বিভাগ" : "Related department"} · {label}</h2>
     <h3 className="font-semibold">{t.directory}</h3>
     <p className="text-sm text-muted-foreground">{t.source}</p>
     {!result ? <p role="status">{t.loadingDoctors}</p> : result === "error" ?
