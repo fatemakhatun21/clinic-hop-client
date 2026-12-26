@@ -9,8 +9,8 @@ export function DepartmentDirectory() {
         <h2 id="department-list-title" className="mb-5 text-section-title font-semibold">Medical departments</h2>
         <DepartmentCards />
       </section>
-      <section aria-labelledby="clinic-list-title" className="mt-8">
-        <Card className="flex items-start gap-4 bg-linear-to-r from-secondary to-card">
+      <section aria-labelledby="clinic-list-title" className="mt-6">
+        <Card className="flex items-start gap-3 bg-accent sm:gap-4">
           <span className="grid size-11 shrink-0 place-items-center rounded-full bg-card text-accent-foreground">
             <Building2 aria-hidden="true" className="size-5" />
           </span>

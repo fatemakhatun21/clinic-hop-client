@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { LoaderCircle, RotateCcw, Send, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { authenticatedFetch } from "@/lib/authenticated-fetch";
@@ -10,6 +11,7 @@ export function GuidedChat({ scenario, locale, visible, topics, t, deny, guide, 
   const [turns, setTurns] = useState([]);
   const active = useRef(null);
   const log = useRef(null);
+  const composer = useRef(null);
   const last = turns.at(-1);
   const followUp = topics.find(item => item.id === last?.next);
   useEffect(() => () => active.current?.abort(), []);
@@ -20,6 +22,7 @@ export function GuidedChat({ scenario, locale, visible, topics, t, deny, guide, 
     active.current = null;
     setDraft("");
     setTurns([]);
+    composer.current?.focus();
   }
 
   async function ask(topic, retry) {
@@ -66,23 +69,32 @@ export function GuidedChat({ scenario, locale, visible, topics, t, deny, guide, 
     }
   }
 
-  return <><Card className="space-y-5 shadow-panel">
+  return <><Card className="min-w-0 space-y-4 p-3 shadow-panel sm:p-6">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <h2 className="text-xl font-semibold">{t.chat}</h2>
-      <Button variant="outline" disabled={!turns.length && !draft} onClick={clear}>{t.clear}</Button>
+      <Button variant="ghost" className="text-sm text-muted-foreground" disabled={!turns.length && !draft} onClick={clear}>{t.clear}</Button>
     </div>
     {scenario.story && <p className="rounded-xl border-l-4 border-primary bg-secondary p-4 font-medium">{scenario.story[locale]}</p>}
-    <div ref={log} role="log" aria-label={t.chat} className="max-h-80 wrap-anywhere space-y-4 overflow-y-auto rounded-xl bg-background p-4 text-sm leading-relaxed">
-      {!turns.length && <p className="text-muted-foreground">{t.intro}</p>}
+    <div ref={log} role="log" tabIndex={0} aria-live="polite" aria-relevant="additions text" aria-label={t.chat}
+      className="max-h-[clamp(14rem,44dvh,30rem)] space-y-6 overflow-y-auto rounded-xl border border-border bg-background p-3 text-[0.9375rem] leading-7 wrap-anywhere sm:p-5">
+      {!turns.length && <p className="max-w-prose py-2 text-muted-foreground">{t.intro}</p>}
       {turns.map((turn, index) => <div key={index} className="space-y-3">
-        <p className="ml-auto w-fit max-w-[90%] rounded-xl rounded-br-sm bg-primary px-4 py-3 text-primary-foreground">
-          <span className="sr-only">{t.you} </span><span lang={turn.language}>{turn.question}</span></p>
-        <div className="max-w-[95%] rounded-xl rounded-bl-sm bg-muted p-4 md:max-w-[80%]">
-          <strong className="mb-1 block">{turn.source || t.bot}</strong>
-          {turn.loading ? <p role="status" className="motion-safe:animate-pulse">{t.thinking}</p> :
-            turn.error ? <><p role="alert">{turn.error}</p>
-              {turn === last && <Button variant="outline" className="mt-2" onClick={() => ask(turn.topic, turn)}>{t.retry}</Button>}</> :
-              <p lang={turn.locale}>{turn.text}</p>}
+        <p className="ml-auto w-fit max-w-[92%] rounded-2xl rounded-br-sm bg-primary px-4 py-2.5 whitespace-pre-wrap text-primary-foreground sm:max-w-[78%]">
+          <span className="sr-only">{t.you} </span><span lang={turn.language}>{turn.question}</span>
+        </p>
+        <div className="w-fit max-w-full rounded-2xl rounded-bl-sm border border-border bg-card px-4 py-3 sm:max-w-[85%] lg:max-w-[72ch]">
+          <strong lang={turn.source ? turn.locale : locale} className="mb-1 flex items-center gap-2 text-sm text-primary">
+            {turn.source && !turn.educational && education && <ShieldAlert aria-hidden className="size-4 shrink-0" />}
+            {turn.source || t.bot}
+          </strong>
+          {turn.loading ? <p role="status" className="flex items-center gap-2 text-muted-foreground">
+            <LoaderCircle aria-hidden className="size-4 shrink-0 motion-safe:animate-spin" />{t.thinking}
+          </p> : turn.error ? <>
+            <p role="alert" lang={turn.locale} className="text-destructive">{turn.error}</p>
+            {turn === last && <Button variant="outline" className="mt-2" onClick={() => ask(turn.topic, turn)}>
+              <RotateCcw aria-hidden />{t.retry}
+            </Button>}
+          </> : <p lang={turn.locale} className="whitespace-pre-wrap">{turn.text}</p>}
         </div>
       </div>)}
     </div>
@@ -91,15 +103,29 @@ export function GuidedChat({ scenario, locale, visible, topics, t, deny, guide, 
       if (!draft.trim() || active.current) return;
       ask({ label: { [locale]: draft.trim() } });
       setDraft("");
+      composer.current?.focus();
     }}>
-      <label htmlFor={inputId} className="font-semibold">{t.ask}</label>
-      <input id={inputId} autoComplete="off" spellCheck={false} required maxLength={360} value={draft}
-        onChange={event => setDraft(event.target.value)} aria-describedby={inputId + "-privacy"}
-        className="min-h-12 min-w-0 rounded-xl border border-input bg-background px-3 text-foreground" />
-      <p className="text-sm text-muted-foreground" id={inputId + "-privacy"}>{t.reminder}</p>
-      <Button type="submit" disabled={!!last?.loading || !draft.trim()} className="w-fit">{t.send}</Button>
+      <div className="flex items-center justify-between gap-2">
+        <label htmlFor={inputId} className="text-sm font-semibold">{t.ask}</label>
+        <span aria-hidden className="text-xs text-muted-foreground tabular-nums">{draft.length}/360</span>
+      </div>
+      <div className="grid items-end gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
+        <textarea ref={composer} id={inputId} rows={2} autoComplete="off" spellCheck={false} required maxLength={360} value={draft}
+          onChange={event => setDraft(event.target.value)} aria-describedby={inputId + "-privacy"}
+          onKeyDown={event => {
+            if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+              event.preventDefault();
+              event.currentTarget.form.requestSubmit();
+            }
+          }}
+          className="w-full min-w-0 scroll-mt-28 resize-y rounded-xl border border-input bg-card px-3 py-2 text-base leading-6 focus-visible:border-ring" />
+        <Button type="submit" disabled={!!last?.loading || !draft.trim()} className="gap-2 sm:self-stretch">
+          <Send aria-hidden />{t.send}
+        </Button>
+      </div>
+      <p className="text-sm leading-relaxed text-muted-foreground" id={inputId + "-privacy"}>{t.reminder}</p>
     </form>}
-    <fieldset className="min-w-0 border-t pt-4">
+    <fieldset className="min-w-0 border-t border-border pt-3">
       <legend className="pr-3 text-sm font-semibold">{t.topics}</legend>
       <div className="flex flex-wrap gap-2">
         {followUp && <Button variant="default" className="h-auto max-w-full py-2 text-left whitespace-normal"

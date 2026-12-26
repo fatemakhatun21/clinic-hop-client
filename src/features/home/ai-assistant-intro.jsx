@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 export function AiAssistantIntro() {
   return (
     <section aria-labelledby="assistant-title" className="page-container home-band-end">
-      <Card className="grid items-center gap-6 rounded-3xl bg-linear-to-br from-secondary to-card sm:p-8 lg:grid-cols-[1.2fr_1fr] lg:gap-10">
+      <Card className="grid items-center gap-5 rounded-2xl bg-accent sm:p-8 lg:grid-cols-[1.2fr_1fr] lg:gap-10">
         <div>
           <h2 id="assistant-title" className="text-section-title font-semibold text-foreground">AI Health Assistant</h2>
           <p className="mt-2 max-w-[58ch] text-sm leading-relaxed">
@@ -16,11 +16,11 @@ export function AiAssistantIntro() {
           <p className="mt-3 max-w-[58ch] text-sm leading-relaxed text-foreground">
             <strong>Medical disclaimer.</strong> This educational demo cannot assess symptoms or replace professional care. In an emergency, contact local emergency services immediately.
           </p>
-          <Link href="/ai-health-assistant" data-slot="button" className={cn(buttonVariants({ variant: "outline", className: "mt-5 w-fit" }))}>
+          <Link href="/ai-health-assistant" data-slot="button" className={cn(buttonVariants({ variant: "outline", className: "mt-5 h-auto min-h-11 w-full py-2 whitespace-normal sm:w-fit" }))}>
             Open health assistant <ArrowRight aria-hidden="true" />
           </Link>
         </div>
-        <figure className="rounded-2xl border border-primary/15 bg-card p-4 text-sm leading-relaxed shadow-panel sm:p-5">
+        <figure className="min-w-0 rounded-xl border border-border bg-card p-4 text-sm leading-relaxed sm:p-5">
           <figcaption className="mb-4 flex items-center gap-2 border-b border-border pb-3 font-semibold text-primary">
             <Bot aria-hidden="true" className="size-5" /> Educational chat preview
           </figcaption>

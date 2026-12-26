@@ -28,7 +28,7 @@ function DirectoryList({ entries, empty }) {
 
 export function AboutClinicHop() {
   return (
-    <div className="page-container home-section space-y-10 sm:space-y-12">
+    <div className="page-container home-section space-y-7 sm:space-y-9">
       <div className="grid overflow-hidden rounded-3xl border border-border shadow-panel md:grid-cols-2">
         <Card className="rounded-none border-0 bg-illustration text-illustration-foreground sm:p-10">
           <h2 className="text-section-title font-semibold text-footer-accent">Our vision</h2>
@@ -41,11 +41,11 @@ export function AboutClinicHop() {
       </div>
       <section aria-labelledby="clinical-standards">
         <h2 id="clinical-standards" className="text-section-title font-semibold">Clinical standards</h2>
-        <p className="mt-2 text-muted-foreground">Principles that guide the platform as it is built.</p>
-        <ul className="mt-6 grid gap-5 md:grid-cols-3">
+        <p className="mt-2 leading-relaxed text-muted-foreground">Principles that guide the platform as it is built.</p>
+        <ul className="mt-5 grid gap-4 md:grid-cols-3">
           {standards.map(({ title, description, Icon }) => (
             <li key={title}>
-              <Card className="h-full rounded-none border-0 border-t-2 border-primary/30 bg-transparent px-0 sm:px-0">
+              <Card className="h-full rounded-none border-0 border-t-2 border-primary/30 bg-transparent px-0 py-4 sm:px-0 sm:py-5">
                 <Icon aria-hidden="true" className="mb-4 size-7 text-primary" />
                 <h3 className="font-semibold">{title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{description}</p>
@@ -54,7 +54,7 @@ export function AboutClinicHop() {
           ))}
         </ul>
       </section>
-      <div className="grid gap-4 rounded-3xl bg-secondary md:grid-cols-2">
+      <div className="grid gap-1 divide-y divide-border rounded-2xl bg-secondary md:divide-x md:divide-y-0 md:grid-cols-2">
         <Card className="border-transparent bg-transparent">
           <UsersRound aria-hidden="true" className="mb-3 size-5 text-primary" />
           <h2 className="text-lg font-semibold">Healthcare advisory team</h2>

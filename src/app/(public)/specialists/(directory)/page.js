@@ -26,7 +26,7 @@ export default async function Page({ searchParams }) {
         title="Find specialists"
         description="Search by doctor name, specialty, or city. Refine your search by department and consultation fee."
       />
-      <div className="page-container home-section grid items-start gap-6 lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] lg:gap-8">
+      <div className="page-container home-section space-y-6">
         <DirectoryFilters departments={departments} key={directoryPageHref(filters, 1)} filters={filters} rangeError={rangeError} />
         <DirectoryResults result={result} filters={filters} />
       </div>

@@ -1,5 +1,4 @@
-import { ChevronDown, SlidersHorizontal, Search } from "lucide-react";
-import Link from "next/link";
+import { RotateCcw, ChevronDown, SlidersHorizontal, Search } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -32,17 +31,24 @@ function FilterSelect({ name, defaultValue, children }) {
 
 export function DirectoryFilters({ filters, rangeError, departments }) {
   return (
-    <Card className="self-start shadow-panel sm:p-5">
-      <h2 id="directory-filter-title" className="flex items-center gap-2 border-b border-border pb-4 text-lg font-semibold"><SlidersHorizontal aria-hidden className="size-5 text-primary" /> Filters</h2>
-      <form action={DIRECTORY_PATH} method="get" aria-labelledby="directory-filter-title" className="mt-5">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+    <Card className="min-w-0 scroll-mt-28 p-4 shadow-panel sm:p-5" id="directory-filters">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="directory-filter-title" className="flex items-center gap-2 text-lg font-semibold">
+          <SlidersHorizontal aria-hidden className="size-5 text-primary" />Filters
+        </h2>
+        <a className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary hover:underline sm:hidden" href="#directory-results">
+          Skip to results<ChevronDown aria-hidden className="size-4" />
+        </a>
+      </div>
+      <form action={DIRECTORY_PATH} method="get" role="search" aria-labelledby="directory-filter-title" className="mt-4">
+        <div className="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[
-            { name: "name", label: "Doctor name" },
-            { name: "specialty", label: "Specialty" },
-            { name: "city", label: "City or location" },
-          ].map(({ name, label }) => (
+            { name: "name", label: "Doctor name", placeholder: "Search by name" },
+            { name: "specialty", label: "Specialty", placeholder: "e.g. Cardiology" },
+            { name: "city", label: "City or location", placeholder: "e.g. Dhaka" },
+          ].map(({ name, label, placeholder }) => (
             <FilterField key={name} name={name} label={label}>
-              <Input id={`filter-${name}`} name={name} type="search" maxLength={MAX_SEARCH_LENGTH} defaultValue={filters[name]} />
+              <Input id={`filter-${name}`} name={name} type="search" placeholder={placeholder} maxLength={MAX_SEARCH_LENGTH} defaultValue={filters[name]} />
             </FilterField>
           ))}
           <FilterField name="department" label="Department">
@@ -52,9 +58,9 @@ export function DirectoryFilters({ filters, rangeError, departments }) {
             </FilterSelect>
           </FilterField>
           <fieldset className="min-w-0">
-            <legend className="mb-2 text-sm font-medium">Consultation fee (BDT)</legend>
+            <legend className="sr-only">Consultation fee in BDT</legend>
             <div className="grid grid-cols-2 gap-2">
-              {[{ name: "minFee", label: "Minimum fee" }, { name: "maxFee", label: "Maximum fee" }].map(({ name, label }) => (
+              {[{ name: "minFee", label: "Min (BDT)" }, { name: "maxFee", label: "Max (BDT)" }].map(({ name, label }) => (
                 <FilterField key={name} name={name} label={label}>
                   <Input
                     id={`filter-${name}`}
@@ -62,6 +68,7 @@ export function DirectoryFilters({ filters, rangeError, departments }) {
                     type="number"
                     min={0}
                     max={MAX_FEE}
+                    placeholder={name === "minFee" ? "0" : "Any"}
                     step="any"
                     inputMode="decimal"
                     defaultValue={filters[name] ?? ""}
@@ -71,20 +78,23 @@ export function DirectoryFilters({ filters, rangeError, departments }) {
                 </FilterField>
               ))}
             </div>
-            {rangeError && (
-              <p id="fee-range-error" role="alert" className="mt-2 rounded-md bg-destructive/5 p-2 text-sm text-destructive">Maximum fee must be at least the minimum fee.</p>
-            )}
           </fieldset>
           <FilterField name="sort" label="Sort by">
             <FilterSelect name="sort" defaultValue={filters.sort}>
               {directorySorts.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
             </FilterSelect>
           </FilterField>
+          <div className="flex flex-wrap gap-2 sm:col-span-2 lg:justify-end [&>*]:px-2 sm:[&>*]:px-4">
+            <Button type="submit" className="flex-1 lg:flex-none"><Search aria-hidden />Apply filters</Button>
+            {/* A full navigation also clears unsent edits when the URL is already unfiltered. */}
+            <a href={DIRECTORY_PATH} data-slot="button" className={buttonVariants({ variant: "outline", className: "flex-1 lg:flex-none" })}>
+              <RotateCcw aria-hidden />Clear filters
+            </a>
+          </div>
         </div>
-        <div className="mt-5 grid gap-1 sm:grid-cols-2 lg:grid-cols-1">
-          <Button type="submit"><Search aria-hidden /> Apply filters</Button>
-          <Link href={DIRECTORY_PATH} data-slot="button" className={buttonVariants({ variant: "ghost" })}>Clear filters</Link>
-        </div>
+        {rangeError && (
+          <p id="fee-range-error" role="alert" className="mt-3 rounded-md bg-destructive/5 p-3 text-sm text-destructive">Maximum fee must be at least the minimum fee.</p>
+        )}
       </form>
     </Card>
   );

@@ -49,7 +49,12 @@ export function PublicFooter() {
                 </svg>
               </a></li>
               <li><a aria-label="Share ClinicHop on LinkedIn" href={"https://www.linkedin.com/sharing/share-offsite/?url=" + homepage} target="_blank" rel="noopener noreferrer"
-                className="grid size-9 place-items-center rounded-md border border-footer-border font-bold">in</a></li>
+                className="grid size-9 place-items-center rounded-md border border-footer-border">
+                <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4" fill="currentColor">
+                  <circle cx="3" cy="3" r="2" />
+                  <path d="M1 7h4v12H1zM8 7h3.8v1.6C12.6 7.4 13.8 6.7 15.4 6.7 18.6 6.7 19 9 19 12v7h-4v-6.4c0-1.6-.4-2.4-1.6-2.4-1.1 0-1.5.9-1.5 2.4V19H8z" />
+                </svg>
+              </a></li>
             </ul>
           </section>
         </div>

@@ -10,12 +10,12 @@
 .page-emblem {
   position: relative;
   margin-inline: 6%;
-  width: 10rem;
-  height: 10rem;
+  width: 7rem;
+  height: 7rem;
   border: 1px dashed var(--glass-edge);
   border-radius: 50%;
   outline: 1px solid var(--glass-edge);
-  outline-offset: 2rem;
+  outline-offset: 1.25rem;
 }
 .page-emblem::before, .page-emblem::after {
   content: "";
@@ -29,10 +29,18 @@
   box-shadow: 0 0 0 6px var(--glass-edge);
 }
 .page-emblem::after { top: 80%; left: 9%; background: var(--primary); }
-.public-intro + .page-container { padding-block: clamp(2rem, 4vw, 3.25rem); }
+.public-intro + .page-container { padding-block: clamp(1.5rem, 3vw, 2.5rem); }
 
+.public-intro + .page-container :where(h2, h3) { text-wrap: balance; }
+.public-intro + .page-container :where(button, [data-slot="button"]) {
+  max-width: 100%;
+  min-height: 2.75rem;
+  height: auto;
+  padding-block: .5rem;
+  white-space: normal;
+}
 .directory-list [data-slot="card"] {
-  background: linear-gradient(145deg, var(--secondary), var(--card) 48%);
+  background: var(--card);
   padding: 1.25rem;
   overflow-wrap: anywhere;
 }
@@ -49,13 +57,15 @@
   border-color: var(--primary);
 }
 .department-index ul { grid-template-columns: 1fr; }
+.department-index [data-slot="card"] { padding: 1.25rem; }
 .department-index li { min-width: 0; overflow-wrap: anywhere; }
 .department-index li span { background: var(--secondary); color: var(--primary); border-radius: 1rem; width: 3rem; height: 3rem; }
 .department-index li:nth-child(even) span { background: var(--primary); color: var(--primary-foreground); }
 .department-index h3 { font-size: 1.125rem; }
 
 .consultation-guide ol { grid-template-columns: 1fr; grid-auto-rows: auto; gap: 1.25rem; }
-.consultation-guide li { position: relative; }
+.consultation-guide li { position: relative; min-width: 0; }
+.consultation-guide [data-slot="card"] { padding: 1.25rem; }
 .consultation-guide li:not(:last-child)::after {
   content: "";
   position: absolute;
@@ -72,7 +82,7 @@
   .department-index ul { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .consultation-guide [data-slot="card"] { display: grid; grid-template-columns: auto 1fr; gap: .25rem 1.5rem; }
   .consultation-guide [data-slot="card"] > div { grid-row: span 3; flex-direction: column; margin: 0; }
-  .consultation-guide li:not(:last-child)::after { left: 3rem; }
+  .consultation-guide li:not(:last-child)::after { left: 2.5rem; }
   .consultation-guide p { margin-top: 0; border: 0; padding: 0; }
 }
 @media (width >= 64rem) {

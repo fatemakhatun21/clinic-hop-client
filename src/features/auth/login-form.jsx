@@ -40,11 +40,11 @@ export function LoginForm() {
           error={errors.password}
         />
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm">
-          <label className="flex min-h-9 cursor-pointer items-center gap-2">
+          <label className="flex min-h-11 cursor-pointer items-center gap-2">
             <input type="checkbox" className="size-4 shrink-0 accent-primary" {...register("rememberMe")} />
             Remember me
           </label>
-          <Link href="/forgot-password" className="rounded-sm font-semibold text-primary underline-offset-4 hover:underline">
+          <Link href="/forgot-password" className="inline-flex min-h-11 items-center rounded-sm font-semibold text-primary underline-offset-4 hover:underline">
             Forgot password?
           </Link>
         </div>

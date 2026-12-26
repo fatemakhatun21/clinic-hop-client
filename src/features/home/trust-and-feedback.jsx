@@ -24,15 +24,15 @@ export async function TrustAndFeedback() {
       <div className="page-container home-band">
         <h2 id="trust-title" className="text-section-title font-semibold">Demo activity &amp; feedback</h2>
         <div className="mt-6 grid gap-4 md:grid-cols-[2fr_3fr]">
-          <Card className="h-full border-transparent bg-transparent">
+          <Card className="h-full min-w-0 border-transparent bg-transparent px-0 sm:px-0 md:pr-4">
             <BarChart3 aria-hidden="true" className="mb-4 size-8 text-primary" />
             <h3 className="font-semibold">Consultation metrics</h3>
             {metrics.length ? (
-              <dl className="mt-4 grid gap-4 sm:grid-cols-2">
+              <dl className="mt-3 divide-y divide-border">
                 {metrics.map(({ label, value }) => (
-                  <div key={label}>
+                  <div key={label} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3">
                     <dt className="text-sm text-muted-foreground">{label}</dt>
-                    <dd className="mt-1 text-2xl font-semibold tabular-nums">{value}</dd>
+                    <dd className="text-xl font-semibold tabular-nums">{value}</dd>
                   </div>
                 ))}
               </dl>

@@ -43,7 +43,7 @@ export function RegisterForm() {
         submitLabel={photoUpload.failure ? "Retry upload and create account" : "Create account"}
         authenticate={registerAccount}
       >
-        <div className="grid gap-x-5 gap-y-5 sm:grid-cols-2">
+        <div className="grid min-w-0 gap-4 sm:grid-cols-2">
           <AuthField
             id="register-name"
             label="Full name"
@@ -89,7 +89,7 @@ export function RegisterForm() {
           <select
             id="register-role"
             required
-            className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground aria-invalid:border-destructive"
+            className="h-11 w-full rounded-md border border-input bg-background px-3 text-base text-foreground sm:text-sm aria-invalid:border-destructive"
             aria-invalid={Boolean(errors.role)}
             aria-describedby={errors.role ? "register-role-error" : undefined}
             {...register("role", { validate: validatePublicRole })}

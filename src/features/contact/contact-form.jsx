@@ -73,13 +73,13 @@ export function ContactForm() {
 
   return (
     <div className="min-w-0 space-y-5">
-      <Card className="min-w-0 border-t-4 border-t-primary shadow-panel sm:p-8">
-        <h2 id="contact-form-title" className="text-section-title font-semibold">Support form</h2>
+      <Card className="min-w-0 shadow-panel">
+        <h2 id="contact-form-title" className="text-xl font-semibold sm:text-2xl">Support form</h2>
         <p id="contact-form-help" className="mt-2 text-sm leading-relaxed text-muted-foreground">
           All fields are required. For account and booking support only. Keep medical and payment information out of this form.
         </p>
-        {!isPending && !data?.user && <p className="mt-2 text-sm"><Link href="/login" className="font-semibold text-primary underline">Sign in</Link> before submitting to see replies here. Guest requests receive a reference only.</p>}
-        {data?.user && <p className="mt-2 text-sm text-muted-foreground">Replies appear below. Shared demo sessions lose access on sign-out. No email is sent.</p>}
+        {!isPending && !data?.user && <p className="mt-3 rounded-lg bg-accent p-3 text-sm leading-relaxed"><Link href="/login" className="font-semibold text-primary underline">Sign in</Link> before submitting to see replies here. Guest requests receive a reference only.</p>}
+        {data?.user && <p className="mt-3 rounded-lg bg-accent p-3 text-sm leading-relaxed">Replies appear below. Shared demo sessions lose access on sign-out. No email is sent.</p>}
         {error && <p role="alert">Unable to check your account. Reload before submitting.</p>}
         <form
           method="post"
@@ -104,7 +104,7 @@ export function ContactForm() {
               };
 
               return (
-                <div key={name} className={name === "subject" || name === "message" ? "sm:col-span-2" : undefined}>
+                <div key={name} className={name === "subject" || name === "message" ? "min-w-0 sm:col-span-2" : "min-w-0"}>
                   <label htmlFor={id} className="mb-1.5 block text-sm font-medium">{label}</label>
                   {name === "message" ? (
                     <textarea
@@ -115,7 +115,7 @@ export function ContactForm() {
                   ) : (
                     <Input {...props} type={type} autoComplete={autoComplete} />
                   )}
-                  {error && <p id={`${id}-error`} className="mt-1.5 rounded-md bg-destructive/5 px-2 py-1 text-sm text-destructive">{error.message}</p>}
+                  {error && <p role="alert" id={`${id}-error`} className="mt-1.5 rounded-md bg-destructive/5 px-2 py-1 text-sm text-destructive">{error.message}</p>}
                 </div>
               );
             })}

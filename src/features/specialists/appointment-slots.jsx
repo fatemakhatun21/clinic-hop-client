@@ -25,6 +25,7 @@ export function AppointmentSlots({ slots: listed, followUpOf, refresh }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [booking, setBooking] = useState(null);
+  const [reservedSlot, setReservedSlot] = useState(null);
   const [selection, setSelection] = useState("");
   const selected = slots.find(slot => slot.id + slot.version === selection && slotStatus(slot, now) === "available");
 
@@ -49,7 +50,10 @@ export function AppointmentSlots({ slots: listed, followUpOf, refresh }) {
       });
       if (response.ok) {
         setBooking(await response.json());
-        if (!followUpOf) router.refresh();
+        if (!followUpOf) {
+          setReservedSlot(selected);
+          router.refresh();
+        }
       } else if ([404, 409].includes(response.status)) {
         setSelection("");
         setError("This slot changed, is unavailable or overlaps another appointment. Choose a different time.");
@@ -67,6 +71,9 @@ export function AppointmentSlots({ slots: listed, followUpOf, refresh }) {
   return <Card id="available-slots" className="min-w-0 scroll-mt-28 self-start space-y-4 border-t-4 border-t-primary text-sm shadow-panel">
     <h2 className="flex items-center gap-3 text-xl font-semibold"><CalendarDays className="size-6 shrink-0 text-primary" aria-hidden />{booking ? "Demo reservation submitted" : "Available demo appointments"}</h2>
     {booking ? <div role="status" className="space-y-3 rounded-xl bg-secondary p-4">
+      {reservedSlot && <p className="border-b border-border pb-3 font-semibold">
+        {day.format(new Date(reservedSlot.startsAt))} · {time.format(new Date(reservedSlot.startsAt))}–{time.format(new Date(reservedSlot.endsAt))} Dhaka · {modeLabel(reservedSlot.mode)}
+      </p>}
       <p>Pending · Unpaid · {booking.currency} {(booking.feeMinor / 100).toFixed(2)}</p>
       <p>Held until {time.format(new Date(booking.holdExpiresAt))} Dhaka time.
         Unpaid reservations expire automatically.</p>
@@ -75,9 +82,9 @@ export function AppointmentSlots({ slots: listed, followUpOf, refresh }) {
     </div> : <>
       {error && <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-destructive">{error}</p>}
       {!slots.length ? <p className="rounded-xl border border-dashed border-border bg-background p-5 text-muted-foreground">No appointment slots are currently listed.</p> :
-        <form onSubmit={submit} className="space-y-4">
+        <form onSubmit={submit} className={followUpOf ? "space-y-4" : "space-y-4 leading-relaxed [&_label]:font-medium [&_textarea]:text-base [&_textarea]:font-normal sm:[&_textarea]:text-sm"}>
           <fieldset className="min-w-0" disabled={busy}>
-            <legend>Choose one consultation slot · Dhaka time (UTC+6)</legend>
+            <legend className={followUpOf ? undefined : "text-sm font-semibold"}>Choose one consultation slot · Dhaka time (UTC+6)</legend>
             <div className="mt-3 grid max-h-80 gap-2 overflow-auto p-1">
               {slots.map(slot => <label key={slot.id} className="flex cursor-pointer items-center gap-3 rounded-xl border border-border p-3 has-disabled:cursor-not-allowed has-disabled:opacity-70 hover:bg-accent has-checked:border-primary has-checked:bg-secondary motion-safe:transition-colors">
                 <input type="checkbox" name="slot" className="accent-primary" disabled={slotStatus(slot, now) !== "available"} checked={selected === slot}
@@ -90,6 +97,11 @@ export function AppointmentSlots({ slots: listed, followUpOf, refresh }) {
               </label>)}
             </div>
           </fieldset>
+          {!followUpOf && !selected && !error && (selection || !slots.some(slot => slotStatus(slot, now) === "available")) && (
+            <p role="status" className="text-muted-foreground">
+              {selection ? "This time is no longer available. Choose another slot." : "No times available. Refresh availability to check again."}
+            </p>
+          )}
           {isPending ? <p role="status">Checking account…</p> : !data?.user ?
             <Link href="/login" className="font-semibold text-primary underline">Sign in as a Patient to book</Link> :
             data.user.role !== "patient" || data.user.suspended ? <p>Booking requires an active Patient account.</p> :
@@ -99,6 +111,9 @@ export function AppointmentSlots({ slots: listed, followUpOf, refresh }) {
               <label className="block">Fictional history or medicines (optional)
                 <textarea className={input} name="history" maxLength={2000} rows={2} /></label>
               <p className="text-muted-foreground">Use made-up details only. The assigned demo operator can read them. This unpaid hold lasts up to 15 minutes or until the visit starts. Payment uses the SSLCommerz sandbox.</p>
+              {!followUpOf && selected && <p role="status" className="rounded-lg bg-accent p-3 font-medium text-accent-foreground">
+                Selected · {day.format(new Date(selected.startsAt))} · {time.format(new Date(selected.startsAt))} Dhaka · {modeLabel(selected.mode)} · {selected.currency} {(selected.feeMinor / 100).toFixed(2)}
+              </p>}
               <Button type="submit" className="w-full" disabled={!selected || busy}>{busy ? "Reserving…" : "Reserve demo appointment"}</Button>
             </>}
         </form>}

@@ -48,13 +48,13 @@ export function HomeHero() {
               Find specialists
             </Button>
           </form>
-          <div className="mt-9 grid gap-3 sm:grid-cols-3 lg:[&_a]:flex-col xl:[&_a]:flex-row xl:gap-4">
+          <div className="mt-7 grid gap-3 sm:grid-cols-3 sm:[&_a]:flex-col sm:[&_a]:items-start xl:[&_a]:flex-row xl:[&_a]:items-center xl:gap-4">
             {[
               [Stethoscope, "Specialists", "Search by city", DIRECTORY_PATH],
               [Hospital, "Departments", "Browse care", "/clinics-departments"],
               [CalendarDays, "Appointments", "How it works", "/how-it-works"],
             ].map(([Icon, title, detail, href]) => (
-              <Link key={title} href={href} className="glass flex items-center gap-2 rounded-2xl p-3 hover:border-primary xl:p-4">
+              <Link key={title} href={href} className="glass flex min-w-0 items-center gap-2 rounded-2xl p-3 wrap-anywhere hover:border-primary xl:p-4">
                 <Icon className="size-9 shrink-0 rounded-xl border border-primary/20 bg-primary/10 p-2 text-primary" aria-hidden />
                 <span><strong className="block text-sm">{title}</strong>
                   <span className="text-xs text-muted-foreground">{detail}</span>
