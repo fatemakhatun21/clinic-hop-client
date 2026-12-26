@@ -34,9 +34,15 @@ export function GoogleSignIn({ registering = false, disabled = false }) {
           Google sign-in didn’t finish. If you registered with a password, sign in with it instead.
         </p>
       )}
-      <Button type="button" variant="outline" className="w-full gap-3 border-input bg-card font-medium" disabled={pending || disabled} onClick={continueWithGoogle}>
-        <Image unoptimized src="/brand/google-g.png" width={20} height={20} alt="" className="size-5 object-contain" />
-        {pending ? "Opening Google…" : "Continue with Google"}
+      <Button
+        type="button"
+        variant="outline"
+        className="h-auto min-h-11 w-full gap-2.5 bg-card px-3 py-2.5 whitespace-normal focus-visible:border-ring"
+        disabled={pending || disabled}
+        onClick={continueWithGoogle}
+      >
+        <Image unoptimized src="/brand/google-g.png" width={20} height={20} alt="" className="size-5 shrink-0 object-contain" />
+        <span className="text-center leading-5">{pending ? "Opening Google…" : "Continue with Google"}</span>
       </Button>
       {registering && (
         <p className="mt-2 text-center text-xs text-muted-foreground">

@@ -12,10 +12,11 @@ export function DocumentDownload({ role, id, type }) {
     setBusy(true);
     try {
       const response = await authenticatedFetch(`/api/${role}/appointments/${id}/documents/${type}`);
-      if (!response.ok || !response.headers.has("content-disposition")) throw new Error();
+      if (!response.ok || !response.headers.has("content-disposition") ||
+          response.headers.get("content-type")?.split(";")[0] !== "application/pdf") throw new Error();
       const link = document.createElement("a");
       link.href = URL.createObjectURL(await response.blob());
-      link.download = `ClinicHop-${type}-${id}.txt`;
+      link.download = `ClinicHop-${type}-${id}.pdf`;
       link.click();
       setTimeout(() => URL.revokeObjectURL(link.href), 30000);
     } catch {
@@ -24,5 +25,9 @@ export function DocumentDownload({ role, id, type }) {
       setBusy(false);
     }
   }
-  return <Button disabled={busy} variant="outline" onClick={download}><Download aria-hidden />Download {type}</Button>;
+  return (
+    <Button type="button" disabled={busy} variant="outline" onClick={download}>
+      <Download aria-hidden />{busy ? "Downloading…" : `Download ${type} PDF`}
+    </Button>
+  );
 }

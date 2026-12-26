@@ -20,8 +20,8 @@ export default function Home() {
   return (
     <>
       <HomeHero />
-      <Suspense fallback={<FeaturedSpecialists isLoading />}><Featured /></Suspense>
       <BrowseDepartments />
+      <Suspense fallback={<FeaturedSpecialists isLoading />}><Featured /></Suspense>
       <HowItWorks />
       <Suspense fallback={null}><TrustAndFeedback /></Suspense>
       <WhyClinicHop />
