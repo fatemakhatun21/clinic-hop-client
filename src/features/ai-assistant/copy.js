@@ -1,5 +1,12 @@
 export const copy = {
   en: {
+    guide: {
+      signIn: "Sign in to explore", restricted: "Use a patient account to explore fictional examples and matching demo specialists.",
+      consent: "I am 18 or older and will use only fictional examples.", start: "Start guided chat",
+      privacy: "Choose preset questions only. Answers use prepared materials. A local AI model may select relevant explanations when available.",
+      model: "AI-selected guidance", authored: "Prepared guide · No AI used", you: "You",
+      source: "Approved demo profiles in the example department, ordered by patient ratings. Check the profile for open slots.",
+    },
     title: "AI Health Assistant", eyebrow: "Private education demo · 18+",
     warning: "Fictional examples only. This demo cannot assess symptoms, diagnose, prescribe or replace professional medical advice.",
     emergency: "For a possible emergency, contact local emergency services immediately. Do not wait for a chat response.",
@@ -18,6 +25,13 @@ export const copy = {
     topics: "Suggested questions", you: "Evaluator", bot: "Assistant",
   },
   bn: {
+    guide: {
+      signIn: "লগইন করুন", restricted: "কাল্পনিক উদাহরণ ও সংশ্লিষ্ট ডেমো বিশেষজ্ঞ দেখতে রোগীর অ্যাকাউন্ট ব্যবহার করুন।",
+      consent: "আমার বয়স অন্তত ১৮ এবং আমি শুধু কাল্পনিক উদাহরণ ব্যবহার করব।", start: "আলোচনা শুরু করুন",
+      privacy: "শুধু নির্ধারিত প্রশ্ন বেছে নিন। স্থানীয় এআই মডেল থাকলে সেটি প্রস্তুত ব্যাখ্যা বেছে নিতে পারে।",
+      model: "এআই নির্বাচিত ব্যাখ্যা", authored: "প্রস্তুত ব্যাখ্যা · এআই ব্যবহার হয়নি", you: "আপনি",
+      source: "উদাহরণের বিভাগের অনুমোদিত ডেমো প্রোফাইল। খালি সময় দেখতে প্রোফাইল খুলুন।",
+    },
     title: "এআই স্বাস্থ্য সহকারী", eyebrow: "সীমিত শিক্ষামূলক ডেমো · ১৮+",
     warning: "শুধু কাল্পনিক উদাহরণ। এই ডেমো উপসর্গ মূল্যায়ন, রোগ নির্ণয় বা ওষুধের পরামর্শ দেয় না। এটি চিকিৎসকের পরামর্শের বিকল্প নয়।",
     emergency: "জরুরি অবস্থা মনে হলে এখনই স্থানীয় জরুরি সেবায় যোগাযোগ করুন। চ্যাটের উত্তরের জন্য অপেক্ষা করবেন না।",

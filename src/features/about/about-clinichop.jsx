@@ -19,6 +19,13 @@ const standards = [
   },
 ];
 
+function DirectoryList({ entries, empty }) {
+  const rows = (entries || "").split("|").map(row => row.trim()).filter(Boolean);
+  return rows.length ? <ul className="mt-3 list-inside list-disc space-y-2 text-sm wrap-anywhere">
+    {rows.map(row => <li key={row}>{row}</li>)}
+  </ul> : <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{empty}</p>;
+}
+
 export function AboutClinicHop() {
   return (
     <div className="page-container home-section space-y-10 sm:space-y-12">
@@ -51,12 +58,12 @@ export function AboutClinicHop() {
         <Card className="border-transparent bg-transparent">
           <UsersRound aria-hidden="true" className="mb-3 size-5 text-primary" />
           <h2 className="text-lg font-semibold">Healthcare advisory team</h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Advisory team profiles will be published after appointments and credentials are confirmed.</p>
+          <DirectoryList entries={process.env.CLINICHOP_ADVISORS} empty="No confirmed advisory appointments. Demo doctors do not provide clinical oversight." />
         </Card>
         <Card className="border-transparent bg-transparent">
           <Building2 aria-hidden="true" className="mb-3 size-5 text-primary" />
           <h2 className="text-lg font-semibold">Partner medical centers</h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Partner centers will be listed after affiliations are confirmed.</p>
+          <DirectoryList entries={process.env.CLINICHOP_PARTNERS} empty="No confirmed clinical partnerships. Clinic names in demo profiles do not imply affiliation." />
         </Card>
       </div>
     </div>

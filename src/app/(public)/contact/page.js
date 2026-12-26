@@ -8,7 +8,7 @@ export const metadata = { title: "Contact" };
 export default function Page() {
   return (
     <>
-      <PublicPageIntro icon={MessagesSquare} category="Patient support" title="Contact ClinicHop" description="Find patient support information and check the details of a general inquiry." />
+      <PublicPageIntro icon={MessagesSquare} category="Patient support" title="Contact ClinicHop" description="Find patient support information and submit a support ticket." />
       <div className="page-container home-section grid items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-8">
         <ContactForm />
         <SupportInformation />

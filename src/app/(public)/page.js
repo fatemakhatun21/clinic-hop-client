@@ -23,7 +23,7 @@ export default function Home() {
       <Suspense fallback={<FeaturedSpecialists isLoading />}><Featured /></Suspense>
       <BrowseDepartments />
       <HowItWorks />
-      <TrustAndFeedback />
+      <Suspense fallback={null}><TrustAndFeedback /></Suspense>
       <WhyClinicHop />
       <AiAssistantIntro />
       <ConsultationCta />

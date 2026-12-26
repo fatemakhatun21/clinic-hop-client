@@ -13,7 +13,7 @@ export function FeaturedSpecialists({ doctors = [], isLoading = false, error = f
     <section aria-labelledby="featured-title" className="page-container home-band">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="mb-2 text-xs font-bold tracking-widest text-primary uppercase">Specialist directory</p>
+          <p className="mb-2 text-xs font-bold tracking-widest text-primary uppercase">Top-rated demo profiles</p>
           <h2 id="featured-title" className="text-section-title font-semibold">Featured medical specialists</h2>
         </div>
         <Link href={DIRECTORY_PATH} data-slot="button" className={cn(buttonVariants({ variant: "outline" }))}>

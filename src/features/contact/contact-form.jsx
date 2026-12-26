@@ -1,6 +1,8 @@
 "use client";
 
 import { useForm } from "react-hook-form";
+import { useState } from "react";
+import { apiOrigin } from "@/lib/api-origin.mjs";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -36,26 +38,42 @@ const fields = [
 ];
 
 export function ContactForm() {
+  const [ticket, setTicket] = useState("");
   const {
     register,
     handleSubmit,
-    formState: { errors, isReady, isSubmitSuccessful },
+    setError, reset,
+    formState: { errors, isReady, isSubmitting },
   } = useForm({ defaultValues: { name: "", email: "", subject: "", message: "" } });
 
-  function handleValidDraft() {
-    // Wire ticket delivery here once the API is available. For now RHF records validation only.
+  async function submit(data) {
+    setTicket("");
+    try {
+      const response = await fetch(apiOrigin + "/api/support", {
+        method: "POST", redirect: "error", credentials: "omit", signal: AbortSignal.timeout(15000),
+        headers: { "Content-Type": "application/json" }, body: JSON.stringify(data),
+      });
+      if (response.status === 429) return setError("root", { message: "Too many requests. Try again in a minute." });
+      if (response.status !== 201) throw new Error();
+      const result = await response.json();
+      reset();
+      setTicket(result.ticket);
+    } catch {
+      setError("root", { message: "Ticket submission could not be confirmed. Check your connection and retry." });
+    }
   }
 
   return (
     <Card className="min-w-0 border-t-4 border-t-primary shadow-panel sm:p-8">
       <h2 id="contact-form-title" className="text-section-title font-semibold">Support form</h2>
       <p id="contact-form-help" className="mt-2 text-sm leading-relaxed text-muted-foreground">
-        All fields are required. Ticket delivery is currently unavailable. Please keep medical records and other sensitive information out of this form.
+        All fields are required. For account and booking support only. Keep medical and payment information out of this form.
       </p>
       <form
         method="post"
         noValidate
-        onSubmit={handleSubmit(handleValidDraft)}
+        onSubmit={handleSubmit(submit)}
+        onChange={() => setTicket("")}
         aria-labelledby="contact-form-title"
         aria-describedby="contact-form-help"
         className="mt-5"
@@ -90,8 +108,9 @@ export function ContactForm() {
             );
           })}
         </div>
-        <Button type="submit" disabled={!isReady} className="mt-5 w-full sm:w-auto">Check message</Button>
-        {isSubmitSuccessful && <p role="status" className="mt-4 rounded-md bg-secondary p-3 text-sm">Your entries passed validation. No ticket was created.</p>}
+        <Button type="submit" disabled={!isReady || isSubmitting} className="mt-5 w-full sm:w-auto">{isSubmitting ? "Submitting…" : "Submit support ticket"}</Button>
+        {errors.root && <p role="alert" className="mt-3 text-sm text-destructive">{errors.root.message}</p>}
+        {ticket && <p role="status" className="mt-4 rounded-md bg-secondary p-3 text-sm wrap-anywhere">Ticket submitted. Save your reference <strong>{ticket}</strong>.</p>}
       </form>
     </Card>
   );

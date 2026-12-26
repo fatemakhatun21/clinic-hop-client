@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { authenticatedFetch } from "@/lib/authenticated-fetch";
 
-export function GuidedChat({ scenario, locale, topics, t, deny }) {
+export function GuidedChat({ scenario, locale, topics, t, deny, guide }) {
   const [turns, setTurns] = useState([]);
   const active = useRef(null);
   const log = useRef(null);
@@ -25,14 +25,18 @@ export function GuidedChat({ scenario, locale, topics, t, deny }) {
     const turn = { topic };
     setTurns([...previous, { topic, loading: true }]);
     try {
-      const res = await authenticatedFetch("/api/assistant/chat", {
+      const res = await authenticatedFetch(guide ? "/api/assistant/guide/chat" : "/api/assistant/chat", {
         method: "POST", signal: controller.signal, headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ scenario: scenario.id, topic: topic.id, locale, accepted: true }),
       });
       if (controller.signal.aborted) return;
       if ([401, 403].includes(res.status)) return deny();
       if (!res.ok) turn.error = res.status === 429 ? t.limit : res.status === 504 ? t.timeout : t.unavailable;
-      else turn.text = (await res.json()).text;
+      else {
+        const result = await res.json();
+        turn.text = result.text;
+        if (guide) turn.source = result.model ? t.model : t.authored;
+      }
     } catch {
       turn.error = t.unavailable;
     } finally {
@@ -55,7 +59,7 @@ export function GuidedChat({ scenario, locale, topics, t, deny }) {
         <p className="ml-auto w-fit max-w-[90%] rounded-xl rounded-br-sm bg-primary px-4 py-3 text-primary-foreground">
           <span className="sr-only">{t.you} </span>{turn.topic.label[locale]}</p>
         <div className="max-w-[95%] rounded-xl rounded-bl-sm bg-muted p-4 md:max-w-[80%]">
-          <strong className="mb-1 block">{t.bot}</strong>
+          <strong className="mb-1 block">{turn.source || t.bot}</strong>
           {turn.loading ? <p role="status" className="motion-safe:animate-pulse">{t.thinking}</p> :
             turn.error ? <><p role="alert">{turn.error}</p>
               {turn === last && <Button variant="outline" className="mt-2" onClick={() => ask(turn.topic, true)}>{t.retry}</Button>}</> :

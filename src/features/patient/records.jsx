@@ -36,6 +36,58 @@ export function Empty({ payments, view }) {
   );
 }
 
+function VisitReview({ item, refresh }) {
+  const [busy, setBusy] = useState(false);
+  const [saved, setSaved] = useState(null);
+  if (saved || item.rating) return <p className="text-sm font-semibold text-primary">Your rating · {saved || item.rating}/5</p>;
+
+  async function submit(event) {
+    event.preventDefault();
+    if (busy) return;
+    const form = new FormData(event.currentTarget);
+    const rating = Number(form.get("rating"));
+    const comment = form.get("comment").trim();
+    const publish = form.has("publish");
+    if (publish && !comment) return toast.error("Write a comment or uncheck public sharing.");
+    setBusy(true);
+    try {
+      const response = await authenticatedFetch("/api/patient/appointments/" + item._id + "/review", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ rating, comment, publish }),
+      });
+      if (response.status === 409) {
+        toast.error("This appointment is no longer available for review.");
+        refresh();
+      } else if (response.status === 400) toast.error("Check your rating and remove links or contact details.");
+      else if (!response.ok) throw new Error();
+      else {
+        setSaved(rating);
+        toast.success("Review saved.");
+      }
+    } catch {
+      toast.error("Could not save your review. Please retry.");
+    } finally { setBusy(false); }
+  }
+  return <details className="rounded-xl border border-border p-4 text-sm">
+    <summary className="cursor-pointer font-semibold text-primary">Rate this demo appointment</summary>
+    <form onSubmit={submit} className="mt-4 grid max-w-lg gap-3">
+      <fieldset><legend className="mb-2">Your rating out of 5</legend>
+        <div className="flex flex-wrap gap-2">{[1, 2, 3, 4, 5].map(n =>
+          <label key={n} className="flex cursor-pointer items-center gap-1 rounded-lg border border-border px-3 py-2 has-checked:bg-secondary">
+            <input type="radio" name="rating" value={n} required className="accent-primary" />{n}
+          </label>)}</div>
+      </fieldset>
+      <label>Feedback about the booking experience (optional)
+        <textarea name="comment" rows={3} maxLength={400} className="mt-2 block w-full rounded-md border border-input bg-background p-3" />
+      </label>
+      <p className="text-muted-foreground">Leave out names, contact details and health information. You can submit once.</p>
+      <label className="flex items-start gap-2"><input className="mt-1 accent-primary" type="checkbox" name="publish" />
+        Show my comment and score on the homepage without my name.</label>
+      <Button type="submit" disabled={busy} className="w-fit">{busy ? "Saving…" : "Submit review"}</Button>
+    </form>
+  </details>;
+}
+
 export function Appointment({ item, refresh }) {
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -70,6 +122,7 @@ export function Appointment({ item, refresh }) {
         )}
       </div>
       {item.status === "pending" && item.paymentStatus === "unpaid" && item.holdExpiresAt && !confirm && <PayNow visit={item} />}
+      {item.status === "completed" && <VisitReview key={item._id} item={item} refresh={refresh} />}
       {item.documents && (
         <div className="flex flex-wrap gap-2">
           {["notes", "prescription"].map(type => item.documents[type]?.issuedAt && (

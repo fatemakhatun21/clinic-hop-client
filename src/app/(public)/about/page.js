@@ -7,7 +7,7 @@ export const metadata = { title: "About ClinicHop" };
 export default function Page() {
   return (
     <>
-      <PublicPageIntro icon={HeartPulse} category="Our purpose" title="About ClinicHop" description="An appointment platform for finding specialist care and planning an online or in-person visit." />
+      <PublicPageIntro icon={HeartPulse} category="Our purpose" title="About ClinicHop" description="An educational project exploring specialist search, booking and simulated consultations in Bangladesh." />
       <AboutClinicHop />
     </>
   );

@@ -2,7 +2,23 @@ import { BarChart3, MessageSquareQuote } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { TestimonialSlider } from "./testimonial-slider";
 
-export function TrustAndFeedback({ metrics = [], reviews = [] }) {
+import { apiOrigin } from "@/lib/api-origin.mjs";
+
+export async function TrustAndFeedback() {
+  const metrics = [];
+  let reviews = [];
+  try {
+    const response = await fetch(apiOrigin + "/api/feedback", { cache: "no-store", signal: AbortSignal.timeout(6000) });
+    if (response.ok) {
+      const result = await response.json();
+      metrics.push({ label: "Completed visits", value: result.completed.toLocaleString("en") },
+        { label: "Patient ratings", value: result.ratings.toLocaleString("en") },
+        { label: "Rated 4 or 5 out of 5", value: result.satisfaction === null ? "No ratings yet" : result.satisfaction + "%" });
+      reviews = result.reviews;
+    }
+  } catch {
+    // Keep the unavailable state distinct from a genuine zero.
+  }
   return (
     <section aria-labelledby="trust-title" className="border-y border-border bg-secondary/60">
       <div className="page-container home-band">

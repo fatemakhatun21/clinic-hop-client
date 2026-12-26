@@ -5,6 +5,7 @@ import { publicLinks } from "./public-links";
 const footerLinkClass = "w-fit rounded-sm hover:text-footer-foreground hover:underline underline-offset-4";
 
 export function PublicFooter() {
+  const homepage = encodeURIComponent("https://clinic-hop-client.vercel.app/");
   return (
     <footer className="bg-footer text-footer-foreground [--ring:var(--footer-accent)]">
       <div className="page-container py-10 sm:py-12">
@@ -32,30 +33,24 @@ export function PublicFooter() {
           <section aria-labelledby="footer-support">
             <h2 id="footer-support" className="text-sm font-semibold">Patient support</h2>
             <p className="mt-3 text-sm leading-relaxed text-footer-muted">
-              Support channels are being prepared.
+              Get help with your account or demo booking.
             </p>
             <Link href="/contact" className={`mt-2 inline-block text-sm text-footer-accent ${footerLinkClass}`}>
-              Contact
+              Submit a support ticket
             </Link>
           </section>
 
           <section aria-labelledby="footer-social">
-            <h2 id="footer-social" className="text-sm font-semibold">Social</h2>
+            <h2 id="footer-social" className="text-sm font-semibold">Share ClinicHop</h2>
             <ul className="mt-3 flex gap-2 text-footer-muted">
-              <li className="grid size-9 place-items-center rounded-md border border-footer-border">
+              <li><a aria-label="Share ClinicHop on X" href={"https://x.com/intent/tweet?url=" + homepage} target="_blank" rel="noopener noreferrer" className="grid size-9 place-items-center rounded-md border border-footer-border">
                 <svg role="img" aria-label="X" className="size-4" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M18.9 2H22l-6.8 7.8L23.2 22H17l-4.8-7.2L5.8 22H2.6l8-9.2L2.8 2h6.4l4.4 6.7L18.9 2Zm-1.1 18h1.7L8.3 3.9H6.5L17.8 20Z" />
                 </svg>
-              </li>
-              <li className="grid size-9 place-items-center rounded-md border border-footer-border">
-                <svg role="img" aria-label="Instagram" className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
-                  <rect x="3" y="3" width="18" height="18" rx="5" />
-                  <circle cx="12" cy="12" r="4" />
-                  <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
-                </svg>
-              </li>
+              </a></li>
+              <li><a aria-label="Share ClinicHop on LinkedIn" href={"https://www.linkedin.com/sharing/share-offsite/?url=" + homepage} target="_blank" rel="noopener noreferrer"
+                className="grid size-9 place-items-center rounded-md border border-footer-border font-bold">in</a></li>
             </ul>
-            <p className="mt-2.5 text-xs text-footer-muted">Profiles pending</p>
           </section>
         </div>
 

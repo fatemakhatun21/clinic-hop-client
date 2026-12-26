@@ -15,7 +15,7 @@ export function TestimonialSlider({ reviews }) {
       <Quote aria-hidden="true" className="mb-4 size-8 text-primary" />
       <figure aria-live="polite" aria-atomic="true">
         <blockquote className="font-heading text-lg wrap-break-word leading-relaxed">{review.quote}</blockquote>
-        {review.author && <figcaption className="mt-3 wrap-break-word text-sm font-medium text-muted-foreground">{review.author}</figcaption>}
+        <figcaption className="mt-3 text-sm font-medium text-muted-foreground">Completed demo visit · {review.rating}/5</figcaption>
       </figure>
       {reviews.length > 1 && (
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3">

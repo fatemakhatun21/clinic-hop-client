@@ -11,6 +11,7 @@ const nextConfig = {
       { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
       { key: "Content-Security-Policy", value: [
         "base-uri 'self'", "object-src 'none'", "frame-ancestors 'none'",
+        "frame-src 'self' https://www.openstreetmap.org",
         "img-src 'self' data: blob: https://i.ibb.co https://*.googleusercontent.com",
         ...(process.env.NODE_ENV === "production" ? ["connect-src 'self' " + apiOrigin] : []),
       ].join("; ") },

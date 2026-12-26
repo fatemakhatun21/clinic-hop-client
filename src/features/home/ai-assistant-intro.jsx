@@ -11,7 +11,7 @@ export function AiAssistantIntro() {
         <div>
           <h2 id="assistant-title" className="text-section-title font-semibold text-foreground">AI Health Assistant</h2>
           <p className="mt-2 max-w-[58ch] text-sm leading-relaxed">
-            Approved adult evaluators can explore fictional scenarios and learn to navigate the specialist directory.
+            Use a fictional example to explore a department, prepare questions and find matching demo specialists.
           </p>
           <p className="mt-3 max-w-[58ch] text-sm leading-relaxed text-foreground">
             <strong>Medical disclaimer.</strong> This educational demo cannot assess symptoms or replace professional care. In an emergency, contact local emergency services immediately.

@@ -1,16 +1,68 @@
-# ClinicHop Client
+# ClinicHop — Frontend
 
-The client is the Next.js App Router frontend for ClinicHop. The public homepage links to the specialist directory, clinics and departments, booking guide, About, and Contact pages. The directory keeps filters and sort order in the URL. Individual profile and appointment layouts are ready for the public specialist API, and the Contact form validates locally while ticket delivery is in development.
+ClinicHop is a full-stack healthcare appointment and consultation management platform developed as an academic project.
 
-With a supported Node.js version and npm, run these commands from this directory.
+## Live Links
 
-```bash
-npm ci
-npm run dev
+- Frontend: https://clinic-hop-client.vercel.app
+- Backend: https://clinic-hop-server.onrender.com
+
+## Key Features
+
+- Responsive interface with light and dark themes
+- Email/password and Google authentication
+- Role-based dashboards for patients, doctors and administrators
+- Specialist discovery and filtering
+- Doctor availability and appointment booking
+- SSLCommerz sandbox payment integration
+- Payment history and downloadable receipts
+- Doctor verification and administrative management
+- Consultation management and digital prescriptions
+
+## Technology Stack
+
+- Next.js
+- React
+- JavaScript
+- Tailwind CSS
+- shadcn/ui
+- Better Auth
+- Axios
+- Framer Motion
+- React Hook Form
+- Sonner
+- Lucide React
+
+## Local Setup
+
+1. Clone the repository.
+2. Run `npm install`.
+3. Configure the required environment variables.
+4. Run `npm run dev`.
+5. Open http://localhost:3000.
+
+## Environment Variables
+
+Create a `.env.local` file:
+
+```env
+NEXT_PUBLIC_API_BASE_URL=http://localhost:5000
 ```
 
-Open [localhost:3000](http://localhost:3000). Use `npm run lint` to run ESLint, `npm run build` to create a production build, and `npm start` to serve that build. Next.js fetches Inter at build time and serves it with the application.
+## User Roles
 
-The app uses JavaScript, Tailwind CSS, shadcn/ui with Base UI, and the `@/*` alias for `src/*`. The public header's theme toggle saves a preference cookie so Next.js can render the selected theme on reload. The API origin in `.env.example` is reserved for live data. The homepage displays empty states for featured specialists, consultation metrics, and patient feedback until those data sources are connected.
+- Patient
+- Doctor / Operator
+- Administrator
 
-See [PROJECT_ARCHITECTURE.md](../PROJECT_ARCHITECTURE.md) from the full ClinicHop workspace for the route plan and assignment coverage.
+## Payment
+
+SSLCommerz sandbox is used for demonstration transactions. Only synthetic test information should be used.
+
+## Evaluator Access
+
+Dedicated test account details will be provided with the final assignment submission.
+
+## Backend Repository
+
+https://github.com/fatemakhatun21/clinic-hop-server
