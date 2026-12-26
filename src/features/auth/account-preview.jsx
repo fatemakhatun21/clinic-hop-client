@@ -4,6 +4,7 @@ import { AdminDashboard } from "@/features/admin/admin-dashboard";
 import { OperatorDashboard } from "@/features/operator/operator-dashboard";
 import { PatientDashboard } from "@/features/patient/patient-dashboard";
 import Link from "next/link";
+import { ProfileLink } from "./profile-link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
@@ -95,15 +96,21 @@ function ProtectedPreview({ user, role, section, refetch }) {
 
 function PersonalProfile({ role, refetch }) {
   const resource = useResource("profile");
+  const [dirty, setDirty] = useState(false);
   return (
     <div className="page-container max-w-3xl space-y-5 py-8">
       <Link href={"/dashboard/" + role} className="text-sm font-semibold text-primary hover:underline">Back to dashboard</Link>
       <h1 className="text-2xl font-semibold">Profile settings</h1>
       {role === "operator" && <p className="text-sm text-muted-foreground">
         Manage qualifications and clinic details in your{" "}
-        <Link className="text-primary underline" href="/dashboard/operator/profile">professional profile</Link>.
+        <ProfileLink dirty={dirty} href="/dashboard/operator/profile">professional profile</ProfileLink>.
       </p>}
-      {resource.data ? <ProfileSettings endpoint="/api/profile" profile={resource.data} refetch={refetch} />
+      {resource.data ? <div onChangeCapture={() => setDirty(true)}>
+        <ProfileSettings endpoint="/api/profile" profile={resource.data} refetch={() => {
+          setDirty(false);
+          return refetch();
+        }} />
+      </div>
         : <LoadState {...resource} />}
     </div>
   );

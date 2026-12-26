@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { modeLabel, slotStatus } from "@/lib/consultation-slot.mjs";
+import { useSlotClock } from "../specialists/use-slot-clock";
+import { useState } from "react";
 import { stepFee, feeHint, parseFee, validFee } from "@/lib/consultation-fee";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -38,11 +40,7 @@ function FeeInput({ initial }) {
 
 export function Schedule() {
   const { data, error, reload } = useResource("slots", true);
-  const [now, setNow] = useState(Date.now);
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 30000);
-    return () => clearInterval(timer);
-  }, []);
+  const now = useSlotClock(data);
   const [editing, setEditing] = useState(null);
   const [removing, setRemoving] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -93,8 +91,9 @@ export function Schedule() {
               </select>
             </label>
           </fieldset>
+          {editing && slotStatus(editing, now) === "expired" && <p role="status">This slot has expired. Cancel the edit to create another slot.</p>}
           <div className="flex flex-wrap gap-2">
-            <Button type="submit" disabled={busy}>{editing ? "Save changes" : "Create slot"}</Button>
+            <Button type="submit" disabled={busy || (editing && slotStatus(editing, now) === "expired")}>{editing ? "Save changes" : "Create slot"}</Button>
             {editing && <Button type="button" variant="outline" onClick={() => setEditing(null)}>Cancel edit</Button>}
           </div>
         </form>
@@ -106,10 +105,10 @@ export function Schedule() {
           <div key={slot._id} className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
             <div className="min-w-0 break-words text-sm">
               <p className="font-semibold">{localTime(slot.startsAt).slice(0, 10)} · {localTime(slot.startsAt).slice(11, 16)} – {localTime(slot.endsAt).slice(11, 16)}</p>
-              <p>{slot.clinic} · {slot.mode === "online" ? "Online" : "In-person"} · BDT {(slot.feeMinor / 100).toFixed(2)}</p>
+              <p>{slot.clinic} · {modeLabel(slot.mode)} · BDT {(slot.feeMinor / 100).toFixed(2)}</p>
               {!validFee(slot.feeMinor) && <p className="text-sm text-destructive">Outside the payment range. Unavailable for new bookings.</p>}
             </div>
-            {slot.status === "available" && new Date(slot.startsAt).getTime() > now ? (
+            {slotStatus(slot, now) === "available" ? (
               <div className="flex flex-wrap gap-2">
                 {removing === slot._id ? <>
                   <Button variant="outline" onClick={() => setRemoving(null)}>Keep</Button>
@@ -119,7 +118,7 @@ export function Schedule() {
                   <Button variant="destructive" onClick={() => setRemoving(slot._id)}>Remove</Button>
                 </>}
               </div>
-            ) : <span className="text-sm capitalize">{slot.status}</span>}
+            ) : <span className="text-sm capitalize">{slotStatus(slot, now)}</span>}
           </div>
         ))}
       </Card>

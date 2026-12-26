@@ -1,3 +1,4 @@
+import { ProfileLink } from "../auth/profile-link";
 import { reviewLabel } from "@/lib/review-status";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -18,6 +19,7 @@ export function ProfessionalProfile({ profile, reload }) {
   const current = choices.find(row => profile.details.departmentSlug
     ? row.slug === profile.details.departmentSlug
     : row.name.toLowerCase() === profile.details.specialization?.trim().toLowerCase());
+  const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
   async function submit(event) {
     event.preventDefault();
@@ -37,9 +39,13 @@ export function ProfessionalProfile({ profile, reload }) {
   }
   return (
     <Card>
+      <p className="mb-3 text-sm text-muted-foreground">
+        Manage your name, photo and contact details in your{" "}
+        <ProfileLink dirty={dirty} href="/profile">personal profile</ProfileLink>.
+      </p>
       <p className="mb-5 text-sm text-muted-foreground">Application status — <strong>{reviewLabel(profile.reviewStatus)}</strong>. {profile.reviewReason}
         {profile.verified && profile.reviewStatus !== "approved" && " Your previously approved listing remains active."}</p>
-      <form onSubmit={submit}>
+      <form onSubmit={submit} onChange={() => setDirty(true)}>
         <fieldset disabled={busy} className="min-w-0 space-y-5">
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="grid min-w-0 gap-2 text-sm font-medium">Department

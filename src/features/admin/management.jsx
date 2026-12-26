@@ -1,7 +1,5 @@
 import { reviewLabel } from "@/lib/review-status";
-import { useEffect, useState } from "react";
-import Image from "next/image";
-import { authenticatedFetch } from "@/lib/authenticated-fetch";
+import { CredentialPreview } from "./credential-preview";
 import { Button } from "@/components/ui/button";
 
 export const field = "min-w-0 max-w-full rounded-md border border-input bg-background px-3 py-2 text-sm";
@@ -28,30 +26,6 @@ export function User({ user, save, actor }) {
   </>;
 }
 
-function Credential({ path, file, version }) {
-  const [url, setUrl] = useState("");
-  const [status, setStatus] = useState("");
-  useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
-
-  async function view() {
-    if (url) return setUrl("");
-    setStatus("Loading…");
-    try {
-      const response = await authenticatedFetch("/api/admin/" + path + "/" + file + "?version=" + encodeURIComponent(version));
-      if (!response.ok || response.headers.get("content-type") !== "image/jpeg") throw new Error();
-      setUrl(URL.createObjectURL(await response.blob()));
-      setStatus("");
-    } catch {
-      setStatus("Unable to open this scan. Refresh the application.");
-    }
-  }
-  return <div>
-    <Button variant="outline" disabled={status === "Loading…"} onClick={view}>{url ? "Hide " : "Review "}{file}</Button>
-    <span role="status">{status}</span>
-    {url && <Image unoptimized width={1600} height={1600} src={url} alt={"Submitted " + file} className="mt-3 h-auto w-full" />}
-  </div>;
-}
-
 export function Doctor({ row, save }) {
   const { application, account, submittedAt: version } = row;
   const path = "doctors/" + row._id;
@@ -70,7 +44,7 @@ export function Doctor({ row, save }) {
       <p>{application.specialization} ({application.departmentSlug || "legacy"}) · {application.experience} years · {application.qualifications}</p>
       <p>{application.clinic} · {application.location} · License {application.licenseNumber}</p>
       <p>{application.bio}</p>
-      {["license", "certificate"].map(file => <Credential key={file} path={path} file={file}
+      {["license", "certificate"].map(file => <CredentialPreview key={path + file + version} path={path} file={file}
         version={version} />)}
       <form className="flex flex-wrap gap-2" onSubmit={event => {
         event.preventDefault();

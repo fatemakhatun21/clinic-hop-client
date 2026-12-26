@@ -1,3 +1,4 @@
+import { modeLabel } from "@/lib/consultation-slot.mjs";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { DocumentDownload } from "@/components/dashboard/document-download";
@@ -69,7 +70,7 @@ function Visit({ visit, reload, serverTime, earlyStartMs }) {
         <Badge className="capitalize">{visit.status.replace("_", " ")}</Badge>
       </div>
       <p className="break-words text-sm text-muted-foreground">
-        {time(visit.startsAt)} (Dhaka) · {[visit.clinic, visit.mode?.replace("_", " "), visit.attendance || "Attendance unmarked"].filter(Boolean).join(" · ")}
+        {time(visit.startsAt)} (Dhaka) · {[visit.clinic, modeLabel(visit.mode), visit.attendance || "Attendance unmarked"].filter(Boolean).join(" · ")}
       </p>
       <div className="flex flex-wrap gap-2">
         {visit.status !== "cancelled" && <Button aria-expanded={open} variant="outline" onClick={() => setOpen(!open)}>{open ? "Close visit" : "View visit"}</Button>}

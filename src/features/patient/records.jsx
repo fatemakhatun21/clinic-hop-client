@@ -1,3 +1,4 @@
+import { modeLabel } from "@/lib/consultation-slot.mjs";
 import { PayNow } from "../payments/pay-now";
 import { DocumentDownload } from "@/components/dashboard/document-download";
 import Link from "next/link";
@@ -115,7 +116,7 @@ export function Appointment({ item, refresh }) {
           {item.paymentStatus && <p className="text-sm capitalize">{item.paymentStatus} · {item.currency} {(item.feeMinor / 100).toFixed(2)}</p>}
           {item.status === "pending" && item.holdExpiresAt && <p className="text-sm">Held until {date(item.holdExpiresAt)}</p>}
           {item.cancellationReason === "expired" && <p className="text-sm">Reservation expired</p>}
-          <p className="text-sm text-muted-foreground">{[item.specialty, item.mode, item.clinic].filter(Boolean).join(" · ")}</p>
+          <p className="text-sm text-muted-foreground">{[item.specialty, modeLabel(item.mode), item.clinic].filter(Boolean).join(" · ")}</p>
         </div>
         {item.status === "pending" && !confirm && (
           <Button variant="outline" onClick={() => setConfirm(true)}>Cancel appointment</Button>

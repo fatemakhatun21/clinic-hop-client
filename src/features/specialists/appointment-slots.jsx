@@ -1,5 +1,7 @@
 "use client";
 
+import { modeLabel, slotStatus } from "@/lib/consultation-slot.mjs";
+import { useSlotClock } from "./use-slot-clock";
 import { CalendarDays, Video, Hospital } from "lucide-react";
 import { useState } from "react";
 import { validFee } from "@/lib/consultation-fee";
@@ -16,6 +18,7 @@ const day = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", dateStyle
 const input = "mt-1 block w-full rounded-md border border-input bg-background p-3";
 
 export function AppointmentSlots({ slots: listed }) {
+  const now = useSlotClock(listed);
   const slots = listed.filter(slot => slot.currency === "BDT" && validFee(slot.feeMinor));
   const { data, isPending } = authClient.useSession();
   const router = useRouter();
@@ -23,11 +26,17 @@ export function AppointmentSlots({ slots: listed }) {
   const [error, setError] = useState("");
   const [booking, setBooking] = useState(null);
   const [selection, setSelection] = useState("");
-  const selected = slots.find(slot => slot.id + slot.version === selection);
+  const selected = slots.find(slot => slot.id + slot.version === selection && slotStatus(slot, now) === "available");
 
   async function submit(event) {
     event.preventDefault();
     if (!selected || busy) return;
+    if (slotStatus(selected) !== "available") {
+      setSelection("");
+      setError("This slot has expired. Choose another time.");
+      router.refresh();
+      return;
+    }
     const form = new FormData(event.currentTarget);
     setBusy(true);
     setError("");
@@ -69,13 +78,14 @@ export function AppointmentSlots({ slots: listed }) {
           <fieldset className="min-w-0" disabled={busy}>
             <legend>Choose one consultation slot · Dhaka time (UTC+6)</legend>
             <div className="mt-3 grid max-h-80 gap-2 overflow-auto p-1">
-              {slots.map(slot => <label key={slot.id} className="flex cursor-pointer items-center gap-3 rounded-xl border border-border p-3 hover:bg-accent has-checked:border-primary has-checked:bg-secondary motion-safe:transition-colors">
-                <input type="checkbox" name="slot" className="accent-primary" checked={selected === slot}
+              {slots.map(slot => <label key={slot.id} className="flex cursor-pointer items-center gap-3 rounded-xl border border-border p-3 has-disabled:cursor-not-allowed has-disabled:opacity-70 hover:bg-accent has-checked:border-primary has-checked:bg-secondary motion-safe:transition-colors">
+                <input type="checkbox" name="slot" className="accent-primary" disabled={slotStatus(slot, now) !== "available"} checked={selected === slot}
                   onChange={event => setSelection(event.target.checked ? slot.id + slot.version : "")} />
                 <span><span className="mb-1 block font-semibold">{day.format(new Date(slot.startsAt))} · {time.format(new Date(slot.startsAt))}–{time.format(new Date(slot.endsAt))}</span>
                   <span className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-primary">
                     {slot.mode === "online" ? <Video size={15} aria-hidden /> : <Hospital size={15} aria-hidden />}
-                    {slot.mode === "online" ? "Online" : "In person"} · {slot.currency} {(slot.feeMinor / 100).toFixed(2)}</span></span>
+                    {modeLabel(slot.mode)} · {slot.currency} {(slot.feeMinor / 100).toFixed(2)}
+                    {slotStatus(slot, now) === "expired" && <strong> · Expired</strong>}</span></span>
               </label>)}
             </div>
           </fieldset>

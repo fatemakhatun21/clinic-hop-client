@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { authenticatedFetch } from "@/lib/authenticated-fetch";
 import { DepartmentMatches } from "./department-matches";
 
-export function GuidedChat({ scenario, locale, topics, t, deny, guide, gemini, education }) {
+export function GuidedChat({ scenario, locale, visible, topics, t, deny, guide, gemini, education }) {
+  const inputId = useId();
   const [draft, setDraft] = useState("");
   const [turns, setTurns] = useState([]);
   const active = useRef(null);
@@ -12,7 +13,7 @@ export function GuidedChat({ scenario, locale, topics, t, deny, guide, gemini, e
   const last = turns.at(-1);
   const followUp = topics.find(item => item.id === last?.next);
   useEffect(() => () => active.current?.abort(), []);
-  useEffect(() => { log.current.scrollTop = log.current.scrollHeight; }, [turns]);
+  useEffect(() => { log.current.scrollTop = log.current.scrollHeight; }, [turns, visible]);
 
   function clear() {
     active.current?.abort();
@@ -21,20 +22,21 @@ export function GuidedChat({ scenario, locale, topics, t, deny, guide, gemini, e
     setTurns([]);
   }
 
-  async function ask(topic, retry = false) {
+  async function ask(topic, retry) {
     if (active.current) return;
     const controller = new AbortController();
     active.current = controller;
-    const previous = retry ? turns.slice(0, -1) : turns.slice(-11);
-    const turn = { topic };
-    setTurns([...previous, { topic, loading: true }]);
+    const previous = retry ? turns.slice(0, -1) : turns;
+    // Keep submitted wording independent of the current UI language.
+    const turn = { topic, question: retry?.question ?? topic.label[locale], language: retry?.language ?? locale, locale };
+    setTurns([...previous, { ...turn, loading: true }]);
     try {
       const endpoint = education ? "/api/assistant/guide/questions" : guide ? "/api/assistant/guide/chat" : "/api/assistant/chat";
       const res = await authenticatedFetch(endpoint, {
         method: "POST", signal: controller.signal, headers: { "Content-Type": "application/json" },
         body: JSON.stringify(education ? {
-          scenario: scenario.id, question: topic.label[locale], locale, accepted: true,
-          previous: previous.filter(item => item.educational).slice(-2).map(item => item.topic.label[locale]),
+          scenario: scenario.id, question: turn.question, locale, accepted: true,
+          previous: previous.filter(item => item.educational).slice(-2).map(item => item.question),
         } : { scenario: scenario.id, topic: topic.id, locale, accepted: true,
           ...(gemini && { previous: previous.filter(turn => turn.text).slice(-3).map(turn => turn.topic.id) }),
         }),
@@ -70,17 +72,17 @@ export function GuidedChat({ scenario, locale, topics, t, deny, guide, gemini, e
       <Button variant="outline" disabled={!turns.length && !draft} onClick={clear}>{t.clear}</Button>
     </div>
     {scenario.story && <p className="rounded-xl border-l-4 border-primary bg-secondary p-4 font-medium">{scenario.story[locale]}</p>}
-    <div ref={log} role="log" aria-label={t.chat} className="max-h-80 space-y-4 overflow-y-auto rounded-xl bg-background p-4 text-sm leading-relaxed">
+    <div ref={log} role="log" aria-label={t.chat} className="max-h-80 wrap-anywhere space-y-4 overflow-y-auto rounded-xl bg-background p-4 text-sm leading-relaxed">
       {!turns.length && <p className="text-muted-foreground">{t.intro}</p>}
       {turns.map((turn, index) => <div key={index} className="space-y-3">
         <p className="ml-auto w-fit max-w-[90%] rounded-xl rounded-br-sm bg-primary px-4 py-3 text-primary-foreground">
-          <span className="sr-only">{t.you} </span>{turn.topic.label[locale]}</p>
+          <span className="sr-only">{t.you} </span><span lang={turn.language}>{turn.question}</span></p>
         <div className="max-w-[95%] rounded-xl rounded-bl-sm bg-muted p-4 md:max-w-[80%]">
           <strong className="mb-1 block">{turn.source || t.bot}</strong>
           {turn.loading ? <p role="status" className="motion-safe:animate-pulse">{t.thinking}</p> :
             turn.error ? <><p role="alert">{turn.error}</p>
-              {turn === last && <Button variant="outline" className="mt-2" onClick={() => ask(turn.topic, true)}>{t.retry}</Button>}</> :
-              <p>{turn.text}</p>}
+              {turn === last && <Button variant="outline" className="mt-2" onClick={() => ask(turn.topic, turn)}>{t.retry}</Button>}</> :
+              <p lang={turn.locale}>{turn.text}</p>}
         </div>
       </div>)}
     </div>
@@ -90,11 +92,11 @@ export function GuidedChat({ scenario, locale, topics, t, deny, guide, gemini, e
       ask({ label: { [locale]: draft.trim() } });
       setDraft("");
     }}>
-      <label htmlFor="health-question" className="font-semibold">{t.ask}</label>
-      <input id="health-question" autoComplete="off" spellCheck={false} required maxLength={360} value={draft}
-        onChange={event => setDraft(event.target.value)} aria-describedby="health-privacy"
+      <label htmlFor={inputId} className="font-semibold">{t.ask}</label>
+      <input id={inputId} autoComplete="off" spellCheck={false} required maxLength={360} value={draft}
+        onChange={event => setDraft(event.target.value)} aria-describedby={inputId + "-privacy"}
         className="min-h-12 min-w-0 rounded-xl border border-input bg-background px-3 text-foreground" />
-      <p className="text-sm text-muted-foreground" id="health-privacy">{t.reminder}</p>
+      <p className="text-sm text-muted-foreground" id={inputId + "-privacy"}>{t.reminder}</p>
       <Button type="submit" disabled={!!last?.loading || !draft.trim()} className="w-fit">{t.send}</Button>
     </form>}
     <fieldset className="min-w-0 border-t pt-4">
@@ -107,6 +109,6 @@ export function GuidedChat({ scenario, locale, topics, t, deny, guide, gemini, e
           disabled={!!last?.loading} onClick={() => ask(topic)}>{topic.label[locale]}</Button>)}</div>
     </fieldset>
   </Card>
-    {education && last?.department && <DepartmentMatches key={last.department} department={last.department} t={t} locale={locale} />}
+    {visible && education && last?.department && <DepartmentMatches key={last.department} department={last.department} t={t} locale={locale} />}
   </>;
 }

@@ -84,9 +84,14 @@ function Conversation({ locale, t: base, patient }) {
         <Button key={item.id} variant={selection === i ? "default" : "outline"} aria-pressed={selection === i}
           onClick={() => setSelection(i)}>{item.title[locale]}</Button>)}</div>
     </fieldset>
-    <GuidedChat key={scenario.id + locale} {...{ scenario, locale, t }} topics={scenario.id === "general" ? t.examples : catalog.topics}
-      education={catalog.education} guide={catalog.guide} gemini={catalog.gemini}
-      deny={() => setCatalog("restricted")} />
+    {cases.map(item => (
+      <div key={item.id} hidden={item.id !== scenario.id} className="space-y-5">
+        <GuidedChat scenario={item} locale={locale} t={t} visible={item.id === scenario.id}
+          topics={item.id === "general" ? t.examples : catalog.topics}
+          education={catalog.education} guide={catalog.guide} gemini={catalog.gemini}
+          deny={() => setCatalog("restricted")} />
+      </div>
+    ))}
     {!catalog.education && <DepartmentMatches key={scenario.id} department={scenario.department} t={t} locale={locale} />}
   </>;
 }

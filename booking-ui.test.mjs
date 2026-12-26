@@ -1,5 +1,22 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { modeLabel, slotStatus } from "./src/lib/consultation-slot.mjs";
+
+test("slot expiry starts at the booking cutoff and preserves held and booked states", () => {
+  const slot = { startsAt: "2030-01-01T10:00:00+06:00" };
+  const start = Date.parse("2030-01-01T04:00:00Z");
+  assert.equal(slotStatus(slot, start - 1), "available");
+  assert.equal(slotStatus(slot, start), "expired");
+  assert.equal(slotStatus({ ...slot, status: "available" }, start + 1), "expired");
+  for (const status of ["held", "booked", "expired"]) assert.equal(slotStatus({ ...slot, status }, start), status);
+  assert.equal(slotStatus({}, start), "expired");
+});
+
+test("consultation modes have consistent labels and a neutral fallback", () => {
+  assert.equal(modeLabel("online"), "Online");
+  assert.equal(modeLabel("in_person"), "In-person");
+  for (const mode of [null, undefined, "unknown"]) assert.equal(modeLabel(mode), "Mode unavailable");
+});
 import { parseFee, stepFee, validFee } from "./src/lib/consultation-fee.js";
 import { reviewLabel } from "./src/lib/review-status.js";
 
