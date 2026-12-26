@@ -8,7 +8,8 @@ import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useResource } from "../operator/api";
-import { Appointment, Payment, Empty } from "./records";
+import { Appointment, Empty } from "./records";
+import { Payment } from "../payments/transaction";
 import { ProfileSettings } from "./profile-settings";
 
 const home = "/dashboard/patient";

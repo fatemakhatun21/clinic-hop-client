@@ -3,7 +3,7 @@ import { PayNow } from "../payments/pay-now";
 import { DocumentDownload } from "@/components/dashboard/document-download";
 import Link from "next/link";
 import { useState } from "react";
-import { CalendarDays, Download, ReceiptText } from "lucide-react";
+import { CalendarDays, ReceiptText } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -139,48 +139,6 @@ export function Appointment({ item, refresh }) {
             <Button disabled={busy} variant="destructive" onClick={cancel}>{busy ? "Cancelling…" : "Yes, cancel"}</Button>
           </div>
         </div>
-      )}
-    </article>
-  );
-}
-
-export function Payment({ item }) {
-  const [busy, setBusy] = useState(false);
-  const money = new Intl.NumberFormat(undefined, { style: "currency", currency: item.currency, currencyDisplay: "code" });
-  const amount = item.amountMinor / 10 ** money.resolvedOptions().maximumFractionDigits;
-
-  async function download() {
-    setBusy(true);
-    try {
-      const response = await authenticatedFetch("/api/patient/payments/" + item._id + "/receipt");
-      if (!response.ok || !response.headers.get("content-type")?.includes("application/pdf")) throw new Error();
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(await response.blob());
-      link.download = "ClinicHop-receipt-" + item._id + ".pdf";
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(link.href), 30000);
-      toast.success("Receipt download started.");
-    } catch {
-      toast.error("Receipt unavailable. Please try again.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <article className="flex flex-wrap items-center justify-between gap-4 py-5">
-      <div className="min-w-0 space-y-1">
-        <div className="flex flex-wrap items-center gap-2"><h3 className="font-semibold">{money.format(amount)}</h3><Status value={item.status} /></div>
-        <p className="text-sm">{date(item.paidAt || item.createdAt)}</p>
-        <p className="break-all text-xs text-muted-foreground">Transaction {item.transactionId}</p>
-      </div>
-      {item.provider && <div className="space-y-1 text-sm wrap-anywhere">
-        <p>SSLCommerz sandbox · Booking {item.appointmentId}</p>
-        {item.reviewReason && <p>Administrative review required</p>}
-        {item.status === "pending" && <Link className="text-primary underline" href={"/payment/pending?id=" + item._id}>Check verification</Link>}
-      </div>}
-      {item.status === "paid" && (!item.provider || item.verifiedAt) && (
-        <Button variant="outline" disabled={busy} onClick={download}><Download aria-hidden />{busy ? "Preparing…" : "Download receipt"}</Button>
       )}
     </article>
   );

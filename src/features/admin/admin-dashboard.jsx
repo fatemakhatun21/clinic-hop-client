@@ -1,3 +1,4 @@
+import { TicketInbox } from "../contact/ticket-inbox";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
 import { toast } from "sonner";
 import { useRef, useState } from "react";
@@ -21,27 +22,6 @@ const sections = [
 const navigation = sections.map(([id, label, icon]) => ({
   id, label, icon, href: "/dashboard/admin" + (id === "overview" ? "" : "/" + id),
 }));
-
-function TicketInbox() {
-  const [page, setPage] = useState(1);
-  const resource = useResource("support?page=" + page);
-  if (!resource.data) return <LoadState {...resource} />;
-  const { items, hasMore } = resource.data;
-  return <div className="mt-4 grid min-w-0 gap-3 text-sm">
-    {!items.length && <p>No support tickets yet.</p>}
-    {items.map(item => <details key={item._id} className="min-w-0 rounded-xl border border-border p-3 wrap-anywhere">
-      <summary className="cursor-pointer font-medium">{item.subject} · {new Date(item.createdAt).toLocaleDateString()}</summary>
-      <p className="mt-3">{item.name} · {item.email}</p>
-      <p className="mt-2 whitespace-pre-wrap">{item.message}</p>
-      <p className="mt-3 text-xs text-muted-foreground">Reference {item._id}</p>
-    </details>)}
-    <div className="flex flex-wrap gap-2">
-      <Button variant="outline" disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</Button>
-      <Button variant="outline" disabled={!hasMore} onClick={() => setPage(page + 1)}>Next</Button>
-      <Button variant="outline" onClick={resource.reload}>Refresh</Button>
-    </div>
-  </div>;
-}
 
 export function AdminDashboard({ page = "overview", actor }) {
   const [inbox, setInbox] = useState(false);
@@ -143,7 +123,7 @@ export function AdminDashboard({ page = "overview", actor }) {
         <Button variant="outline" aria-expanded={inbox} onClick={() => setInbox(!inbox)}>
           {inbox ? "Hide support tickets" : "View support tickets"}
         </Button>
-        {inbox && <TicketInbox />}
+        {inbox && <TicketInbox admin />}
       </Card>
     </> :
       <fieldset disabled={busy} className="min-w-0 space-y-3 wrap-anywhere">
