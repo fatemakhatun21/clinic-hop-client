@@ -2,9 +2,9 @@
 
 import { reviewLabel } from "@/lib/review-status";
 import Link from "next/link";
-import { CalendarDays, ClipboardList, LayoutGrid, Stethoscope } from "lucide-react";
+import { CalendarDays, ClipboardList, LayoutGrid, Stethoscope, Star, Wallet } from "lucide-react";
 import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
-import { Badge } from "@/components/ui/badge";
+import { ActionLink, Breakdown, Metric, PageHeading, Status } from "@/components/dashboard/dashboard-ui";
 import { LoadState } from "./load-state";
 import { Card } from "@/components/ui/card";
 import { useResource } from "./api";
@@ -15,21 +15,20 @@ import { Queue } from "./queue";
 const home = "/dashboard/operator";
 const navigation = [
   { id: "overview", label: "Overview", href: home, icon: LayoutGrid },
-  { id: "profile", label: "Professional profile", href: home + "/profile", icon: Stethoscope },
-  { id: "schedule", label: "Schedule", href: home + "/schedule", icon: CalendarDays },
   { id: "queue", label: "Patient queue", href: home + "/queue", icon: ClipboardList },
+  { id: "schedule", label: "Schedule", href: home + "/schedule", icon: CalendarDays },
+  { id: "profile", label: "Professional profile", href: home + "/profile", icon: Stethoscope },
 ];
 
 export function OperatorDashboard({ page }) {
   const { data, error, reload } = useResource("operator/profile");
   return (
-    <DashboardLayout title="Operator dashboard" navigation={navigation} current={page}>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-          {page === "overview" ? "Operator dashboard" : navigation.find(item => item.id === page).label}
-        </h1>
-        {data && <Badge>Application · {reviewLabel(data.reviewStatus)}</Badge>}
-      </div>
+    <DashboardLayout title="Doctor dashboard" navigation={navigation} current={page}>
+      <PageHeading title={navigation.find(item => item.id === page).label}
+        description={{ overview: "Consultations, revenue and patient feedback", schedule: "Manage consultation times, fees and availability",
+          queue: "Manage attendance, consultations and clinical documents", profile: "Clinic details and professional verification" }[page]}>
+        {data && <Status value={data.reviewStatus}>Application · {reviewLabel(data.reviewStatus)}</Status>}
+      </PageHeading>
       {!data ? <LoadState error={error} reload={reload} /> :
         page === "profile" ? <ProfessionalProfile profile={data} reload={reload} /> :
         !data.verified ? (
@@ -48,33 +47,30 @@ function Overview() {
   if (!data) return <LoadState error={error} reload={reload} />;
   return (
     <>
+      <div className="flex flex-wrap items-center gap-4">
+        <ActionLink href={home + "/queue"}>Open patient queue</ActionLink>
+        <Link className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline" href={home + "/schedule"}>
+          <CalendarDays aria-hidden className="size-4" />Manage availability
+        </Link>
+      </div>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Card><p className="text-sm text-muted-foreground">Total Appointments</p>
-          <p className="mt-2 text-2xl font-semibold tabular-nums">{data.totalAppointments}</p>
-          <p className="text-xs text-muted-foreground">All time, including cancellations</p>
-        </Card>
-        <Card><p className="text-sm text-muted-foreground">Open appointments</p>
-          <Link href={home + "/queue"} className="mt-2 block text-2xl font-semibold text-primary underline">{data.open}</Link>
-        </Card>
-        <Card><p className="text-sm text-muted-foreground">Verified revenue</p>
+        <Metric icon={ClipboardList} label="Open appointments">
+          <Link href={home + "/queue"} className="text-primary hover:underline">{data.open}</Link>
+        </Metric>
+        <Metric icon={CalendarDays} label="Total appointments" hint="Includes cancellations">{data.totalAppointments}</Metric>
+        <Metric icon={Wallet} label="Verified revenue">
           {data.revenue.map(({ currency, amountMinor }) => {
             const format = new Intl.NumberFormat(undefined, { style: "currency", currency, currencyDisplay: "code" });
-            return <p key={currency} className="mt-2 break-words text-xl font-semibold">{format.format(amountMinor / 10 ** format.resolvedOptions().maximumFractionDigits)}</p>;
+            return <p key={currency} className="text-lg">{format.format(amountMinor / 10 ** format.resolvedOptions().maximumFractionDigits)}</p>;
           })}
-          {!data.revenue.length && <p className="mt-2 font-medium">No verified payments</p>}
-        </Card>
-        <Card><p className="text-sm text-muted-foreground">Patient rating</p>
-          <p className="mt-2 font-semibold">{data.rating.count ? data.rating.average.toFixed(1) + " / 5 (" + data.rating.count + ")" : "No ratings yet"}</p>
-        </Card>
+          {!data.revenue.length && <span className="text-base">No verified payments</span>}
+        </Metric>
+        <Metric icon={Star} label="Patient rating" hint={data.rating.count ? data.rating.count + " reviews" : undefined}>
+          {data.rating.count ? data.rating.average.toFixed(1) + " / 5" : <span className="text-base">No ratings yet</span>}
+        </Metric>
       </div>
-      <Card>
-        <h2 className="mb-3 text-lg font-semibold">Monthly appointments</h2>
-        {!data.monthly.length && <p className="text-muted-foreground">No appointments yet.</p>}
-        {data.monthly.map(({ month, count }) => (
-          <div className="flex justify-between border-t border-border py-3" key={month}><span>{month}</span><strong>{count}</strong></div>
-        ))}
-        <p className="mt-3 text-xs text-muted-foreground">Excludes cancelled appointments. Months use Dhaka time.</p>
-      </Card>
+      <Breakdown title="Monthly appointments" caption="Excludes cancelled appointments. Months use Dhaka time."
+        items={data.monthly.map(({ month, count }) => ({ label: month, count }))} empty="No appointments yet." />
     </>
   );
 }

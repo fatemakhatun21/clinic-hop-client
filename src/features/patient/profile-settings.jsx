@@ -35,7 +35,8 @@ export function ProfileSettings({ profile, refetch, endpoint = "/api/patient/pro
       <form onSubmit={handleSubmit(save)} noValidate aria-busy={isSubmitting}>
         <fieldset className="min-w-0 space-y-6" disabled={isSubmitting}>
           <ProfilePhoto optional currentImage={profile.image} register={register} error={errors.photo} upload={upload} />
-          <div className="grid gap-5 sm:grid-cols-2">
+          <h2 className="border-t border-border pt-5 text-lg font-semibold">Personal details</h2>
+          <div className="grid gap-4 sm:grid-cols-2">
             <label className="grid gap-2 text-sm font-medium">Full name
               <Input maxLength={100} autoComplete="name" required {...register("name", {
                 validate: value => !!value.trim() || "Enter your full name.",

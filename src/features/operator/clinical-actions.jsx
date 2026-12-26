@@ -35,8 +35,8 @@ export function ClinicalAction({ path, current, followUp, onIssued }) {
   }
 
   return (
-    <form className="space-y-3 rounded-xl border border-border p-4" onSubmit={submit}>
-      <h3 className="font-semibold">{label}</h3>
+    <form className="space-y-4 rounded-xl border border-primary/30 bg-background p-4" onSubmit={submit}>
+      <h3 className="text-base font-semibold">{label}</h3>
       {current ? <>
         <label className="block">Revised prescription
           <textarea name="text" required rows={6} maxLength={5000} defaultValue={current.text} className={input} />

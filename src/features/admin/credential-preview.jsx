@@ -13,7 +13,7 @@ export function CredentialPreview({ path, file, version }) {
     <Dialog.Portal>
       <Dialog.Backdrop className="fixed inset-0 z-60 bg-black/65" />
       <Dialog.Popup className="fixed top-1/2 left-1/2 z-70 flex h-[92dvh] w-[95vw] max-w-5xl -translate-x-1/2 -translate-y-1/2 flex-col gap-3 overflow-auto rounded-2xl border border-border bg-card p-3 text-card-foreground shadow-xl sm:p-5">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center justify-between gap-3 border-b border-border pb-3">
           <Dialog.Title className="text-lg font-semibold">{title}</Dialog.Title>
           <Dialog.Close render={<Button variant="outline" size="icon" aria-label="Close preview" />}><X /></Dialog.Close>
         </div>
@@ -58,7 +58,7 @@ function Scan({ title, endpoint }) {
   if (!url) return <p role="status">Loading document…</p>;
   const sideways = angle % 180 !== 0;
   return <>
-    <div className="flex flex-wrap items-center justify-center gap-2">
+    <div className="flex flex-wrap items-center justify-center gap-2 rounded-xl bg-background p-2">
       <Button variant="outline" size="icon" aria-label="Zoom out" disabled={zoom === 1} onClick={() => setZoom(zoom - 0.5)}><ZoomOut /></Button>
       <span className="w-12 text-center text-sm tabular-nums" aria-live="polite">{zoom * 100}%</span>
       <Button variant="outline" size="icon" aria-label="Zoom in" disabled={zoom === 4} onClick={() => setZoom(zoom + 0.5)}><ZoomIn /></Button>

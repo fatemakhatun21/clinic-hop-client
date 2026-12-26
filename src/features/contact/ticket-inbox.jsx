@@ -63,12 +63,12 @@ function ManageTicket({ item, refresh }) {
   </form>;
 }
 
-export function TicketInbox({ admin = false }) {
+export function TicketInbox({ admin = false, dashboard = admin }) {
   const [page, setPage] = useState(1);
   const [filter, setFilter] = useState("");
   const resource = useResource((admin ? "support" : "support/mine") + "?page=" + page + (filter ? "&status=" + filter : ""));
   const { data, reload } = resource;
-  if (!data) return <LoadState {...resource} />;
+  if (!data) return <LoadState {...resource} compact={!dashboard} />;
   return <div className="mt-4 grid min-w-0 gap-4 text-sm">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <select aria-label="Filter by ticket status" className="h-11 rounded-md border border-input bg-background px-3" value={filter}

@@ -98,7 +98,7 @@ function PersonalProfile({ role, refetch }) {
   const resource = useResource("profile");
   const [dirty, setDirty] = useState(false);
   return (
-    <div className="page-container max-w-3xl space-y-5 py-8">
+    <div className="dashboard page-container max-w-3xl space-y-5 py-8">
       <Link href={"/dashboard/" + role} className="text-sm font-semibold text-primary hover:underline">Back to dashboard</Link>
       <h1 className="text-2xl font-semibold">Profile settings</h1>
       {role === "operator" && <p className="text-sm text-muted-foreground">

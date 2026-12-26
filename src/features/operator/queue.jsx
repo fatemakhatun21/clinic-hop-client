@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { DocumentDownload } from "@/components/dashboard/document-download";
 import { Prescriptions } from "@/components/dashboard/clinical-record";
 import { ClinicalAction } from "./clinical-actions";
-import { Badge } from "@/components/ui/badge";
+import { EmptyState, Status } from "@/components/dashboard/dashboard-ui";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { request, useResource } from "./api";
@@ -21,17 +21,18 @@ export function Queue() {
   const { data, error, reload } = useResource(root + "?view=" + view + "&page=" + page, true);
   return (
     <>
-      <div className="flex flex-wrap gap-2">
+      <div className="filters" role="group" aria-label="Visit list">
         {["open", "history"].map(value => (
           <Button key={value} variant={view === value ? "default" : "outline"} aria-pressed={view === value}
             onClick={() => { setView(value); setPage(1); }}>{value === "open" ? "Open visits" : "History"}</Button>
         ))}
       </div>
       {!data ? <LoadState error={error} reload={reload} /> : <>
-        {!data.items.length && <Card>No appointments in this view.</Card>}
+        {!data.items.length && <Card><EmptyState>No appointments in this view.</EmptyState></Card>}
         {data.items.map(item => <Visit key={item._id} visit={item} reload={reload} serverTime={data.serverTime} earlyStartMs={data.earlyStartMs} />)}
-        {(data.more || page > 1) && <div className="flex justify-between">
+        {(data.more || page > 1) && <div className="flex flex-wrap justify-between gap-2">
           <Button variant="outline" disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</Button>
+          <span className="self-center text-sm text-muted-foreground max-sm:order-first max-sm:w-full max-sm:text-center">Page {page}</span>
           <Button variant="outline" disabled={!data.more} onClick={() => setPage(page + 1)}>Next</Button>
         </div>}
       </>}
@@ -66,13 +67,14 @@ function Visit({ visit, reload, serverTime, earlyStartMs }) {
   const blocked = visit.paymentStatus === undefined ? visit.paymentRequired === true || visit.feeMinor > 0 :
     visit.paymentStatus !== "paid" || visit.status === "pending";
   return (
-    <Card className="space-y-4">
+    <Card className="space-y-3 p-4 sm:p-5">
       <div className="flex flex-wrap items-center gap-3">
         <h2 className="min-w-0 break-words text-lg font-semibold">{visit.patientName || "Patient account unavailable"}</h2>
-        <Badge className="capitalize">{visit.status.replace("_", " ")}</Badge>
+        <Status value={visit.status} />
       </div>
-      <p className="break-words text-sm text-muted-foreground">
-        {time(visit.startsAt)} (Dhaka) · {[visit.clinic, modeLabel(visit.mode), visit.attendance || "Attendance unmarked"].filter(Boolean).join(" · ")}
+      <p className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground">
+        <strong className="font-semibold text-foreground">{time(visit.startsAt)} (Dhaka)</strong>
+        {[visit.clinic, modeLabel(visit.mode), visit.attendance || "Attendance unmarked"].filter(Boolean).join(" · ")}
       </p>
       <div className="flex flex-wrap gap-2">
         {visit.status !== "cancelled" && <Button aria-expanded={open} variant="outline" onClick={() => setOpen(!open)}>{open ? "Close visit" : "View visit"}</Button>}
@@ -85,7 +87,7 @@ function Visit({ visit, reload, serverTime, earlyStartMs }) {
         </>}
         {!blocked && visit.status === "in_progress" && <Button disabled={busy} onClick={() => act("complete")}>Complete visit</Button>}
       </div>
-      {blocked && ["pending", "confirmed", "in_progress"].includes(visit.status) && <p className="text-sm">Unpaid · Awaiting payment confirmation.{visit.holdExpiresAt && " Held until " + time(visit.holdExpiresAt) + " (Dhaka)"}</p>}
+      {blocked && ["pending", "confirmed", "in_progress"].includes(visit.status) && <p className="rounded-lg bg-amber-100 p-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">Unpaid · Awaiting payment confirmation.{visit.holdExpiresAt && " Held until " + time(visit.holdExpiresAt) + " (Dhaka)"}</p>}
       {open && <Details visit={visit} blocked={blocked} path={path} />}
     </Card>
   );
@@ -96,11 +98,17 @@ function Details({ visit, path, blocked }) {
   if (!data) return <LoadState error={error} reload={reload} />;
   return (
     <div className="space-y-4 break-words border-t border-border pt-4 text-sm">
-      <h3 className="font-semibold">History shared for this visit</h3>
-      <p className="whitespace-pre-wrap">{data.sharedHistory || "No history shared."}</p>
-      <h3 className="font-semibold">Symptom log</h3>
-      {!data.symptomLogs?.length && <p>No symptoms shared.</p>}
-      {data.symptomLogs?.map((entry, index) => <p key={index}>{entry.recordedAt && time(entry.recordedAt) + " · "}{entry.text}</p>)}
+      <div className="grid gap-4 rounded-lg bg-background p-4 sm:grid-cols-2">
+        <div className="space-y-2">
+          <h3 className="font-semibold">History shared for this visit</h3>
+          <p className="whitespace-pre-wrap">{data.sharedHistory || "No history shared."}</p>
+        </div>
+        <div className="space-y-2">
+          <h3 className="font-semibold">Symptom log</h3>
+          {!data.symptomLogs?.length && <p>No symptoms shared.</p>}
+          {data.symptomLogs?.map((entry, index) => <p key={index}>{entry.recordedAt && time(entry.recordedAt) + " · "}{entry.text}</p>)}
+        </div>
+      </div>
       {(!blocked || visit.status === "completed") && ["prescription", "notes"].map(type => (
         <ClinicalDocument key={type} visit={visit} type={type} saved={data.documents?.[type]}
           data={data} path={path} blocked={blocked} />
@@ -165,7 +173,9 @@ function ClinicalDocument({ visit, type, saved, data, path, blocked }) {
   }
   return (
     <section className="space-y-3 border-t border-border pt-4">
-      <h3 className="font-semibold">{title}</h3>
+      <div className="flex flex-wrap items-center gap-2"><h3 className="text-base font-semibold">{title}</h3>
+        {issued ? <Status value="issued" /> : hasDraft && <Status value="pending">Saved draft</Status>}
+      </div>
       {issued ? <>
         <p className="whitespace-pre-wrap">{text}</p>
         <DocumentDownload role="operator" id={visit._id} type={type} />
@@ -175,7 +185,7 @@ function ClinicalDocument({ visit, type, saved, data, path, blocked }) {
         )}
         <textarea className="w-full rounded-md border border-input bg-background p-3" rows={5} aria-label={title}
           maxLength={5000} disabled={!!confirm || busy} value={text} onChange={event => setText(event.target.value)} />
-        {confirm && <p>{confirm === "discard" ? "Discard the saved draft and any unsaved edits?" :
+        {confirm && <p role="status" className="rounded-lg bg-secondary p-3">{confirm === "discard" ? "Discard the saved draft and any unsaved edits?" :
           "Issuing shares this document with the patient permanently. It cannot be edited afterward."}</p>}
         <div className="flex flex-wrap gap-2">
           {confirm ? <>

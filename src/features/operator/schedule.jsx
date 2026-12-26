@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { request, useResource } from "./api";
+import { EmptyState, Status } from "@/components/dashboard/dashboard-ui";
 import { LoadState } from "./load-state";
 
 function localTime(value) {
@@ -99,12 +100,12 @@ export function Schedule() {
         </form>
       </Card>
       <Card>
-        <h2 className="text-lg font-semibold">Upcoming slots</h2>
-        {!data.length && <p className="mt-4 text-muted-foreground">No upcoming slots.</p>}
+        <h2 className="text-lg font-semibold">Upcoming slots <span className="ml-1 text-sm text-muted-foreground">({data.length})</span></h2>
+        {!data.length && <EmptyState>No upcoming slots. Add a consultation time above.</EmptyState>}
         {data.map(slot => (
           <div key={slot._id} className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-            <div className="min-w-0 break-words text-sm">
-              <p className="font-semibold">{localTime(slot.startsAt).slice(0, 10)} · {localTime(slot.startsAt).slice(11, 16)} – {localTime(slot.endsAt).slice(11, 16)}</p>
+            <div className="min-w-0 space-y-1 break-words text-sm text-muted-foreground">
+              <p className="font-semibold text-foreground">{localTime(slot.startsAt).slice(0, 10)} · {localTime(slot.startsAt).slice(11, 16)} – {localTime(slot.endsAt).slice(11, 16)}</p>
               <p>{slot.clinic} · {modeLabel(slot.mode)} · BDT {(slot.feeMinor / 100).toFixed(2)}</p>
               {!validFee(slot.feeMinor) && <p className="text-sm text-destructive">Outside the payment range. Unavailable for new bookings.</p>}
             </div>
@@ -118,7 +119,7 @@ export function Schedule() {
                   <Button variant="destructive" onClick={() => setRemoving(slot._id)}>Remove</Button>
                 </>}
               </div>
-            ) : <span className="text-sm capitalize">{slotStatus(slot, now)}</span>}
+            ) : <Status value={slotStatus(slot, now)} />}
           </div>
         ))}
       </Card>

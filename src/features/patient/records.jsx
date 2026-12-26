@@ -5,22 +5,12 @@ import Link from "next/link";
 import { useState } from "react";
 import { CalendarDays, ReceiptText } from "lucide-react";
 import { toast } from "sonner";
-import { Badge } from "@/components/ui/badge";
+import { Status } from "@/components/dashboard/dashboard-ui";
 import { Button } from "@/components/ui/button";
 import { authenticatedFetch } from "@/lib/authenticated-fetch";
 
 function date(value) {
   return new Date(value).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
-}
-
-function Status({ value }) {
-  const styles = {
-    pending: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
-    confirmed: "bg-blue-100 text-blue-900 dark:bg-blue-950 dark:text-blue-200",
-    cancelled: "bg-muted text-muted-foreground",
-    failed: "bg-destructive/10 text-destructive",
-  };
-  return <Badge className={styles[value]}>{value[0].toUpperCase() + value.slice(1).replace("_", " ")}</Badge>;
 }
 
 export function Empty({ payments, view }) {
@@ -112,8 +102,8 @@ export function Appointment({ item, refresh }) {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-0 space-y-1 break-words">
           <div className="flex flex-wrap items-center gap-2"><h3 className="font-semibold">{item.doctorName}</h3><Status value={item.status} /></div>
-          <p className="text-sm">{date(item.startsAt)}</p>
-          {item.paymentStatus && <p className="text-sm capitalize">{item.paymentStatus} · {item.currency} {(item.feeMinor / 100).toFixed(2)}</p>}
+          <p className="flex items-center gap-2 text-sm font-medium"><CalendarDays aria-hidden className="size-4 shrink-0 text-primary" />{date(item.startsAt)}</p>
+          {item.paymentStatus && <div className="flex flex-wrap items-center gap-2 text-sm tabular-nums"><Status value={item.paymentStatus} />{item.currency} {(item.feeMinor / 100).toFixed(2)}</div>}
           {item.status === "pending" && item.holdExpiresAt && <p className="text-sm">Held until {date(item.holdExpiresAt)}</p>}
           {item.cancellationReason === "expired" && <p className="text-sm">Reservation expired</p>}
           <p className="text-sm text-muted-foreground">{[item.specialty, modeLabel(item.mode), item.clinic].filter(Boolean).join(" · ")}</p>
@@ -132,7 +122,7 @@ export function Appointment({ item, refresh }) {
         </div>
       )}
       {confirm && (
-        <div className="rounded-lg bg-muted p-4" role="group" aria-label="Confirm cancellation">
+        <div className="rounded-lg border border-destructive/25 bg-destructive/5 p-4" role="group" aria-label="Confirm cancellation">
           <p className="mb-3 text-sm">Cancel this appointment? This cannot be undone.</p>
           <div className="flex flex-wrap gap-2">
             <Button disabled={busy} variant="outline" onClick={() => setConfirm(false)}>Keep appointment</Button>

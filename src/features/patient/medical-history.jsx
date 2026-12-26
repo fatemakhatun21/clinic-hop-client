@@ -1,3 +1,4 @@
+import { EmptyState, Status } from "@/components/dashboard/dashboard-ui";
 import { useState } from "react";
 import { Prescriptions, Recommendation, dhakaTime } from "@/components/dashboard/clinical-record";
 import { DocumentDownload } from "@/components/dashboard/document-download";
@@ -16,7 +17,7 @@ function FollowUpBooking({ visit }) {
 
 export function MedicalHistory({ items }) {
   const [booking, setBooking] = useState(null);
-  if (!items.length) return <Card>Completed visits and issued documents will appear here.</Card>;
+  if (!items.length) return <Card><EmptyState>Completed visits and issued documents will appear here.</EmptyState></Card>;
   return (
     <section className="space-y-5">
       <p className="text-sm text-muted-foreground">Newest visits first · All times in Dhaka</p>
@@ -27,9 +28,9 @@ export function MedicalHistory({ items }) {
             <time dateTime={item.startsAt} className="text-sm font-semibold text-primary">{dhakaTime(item.startsAt)}</time>
             <Card className="min-w-0 space-y-4 break-words text-sm">
               <header className="space-y-1">
-                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                  {item.followUpOf ? "Follow-up" : "Consultation"} · {item.status === "completed" ? "Completed" : "In progress"}
-                </p>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-muted-foreground">
+                  {item.followUpOf ? "Follow-up" : "Consultation"}<Status value={item.status} />
+                </div>
                 <h2 className="text-lg font-semibold">{item.doctorName}</h2>
                 <p className="text-muted-foreground">{[item.specialty, item.clinic, modeLabel(item.mode)].filter(Boolean).join(" · ")}</p>
               </header>
@@ -42,7 +43,7 @@ export function MedicalHistory({ items }) {
               </>}
               <Prescriptions items={item.prescriptions} role="patient" id={item._id} />
               {item.notes && <section className="space-y-3 border-t border-border pt-4">
-                <h3 className="font-semibold">Consultation notes</h3>
+                <h3 className="text-base font-semibold">Consultation notes</h3>
                 <p className="text-xs text-muted-foreground">Issued {dhakaTime(item.notes.issuedAt)} Dhaka</p>
                 <p className="whitespace-pre-wrap leading-relaxed">{item.notes.text}</p>
                 <DocumentDownload role="patient" id={item._id} type="notes" />

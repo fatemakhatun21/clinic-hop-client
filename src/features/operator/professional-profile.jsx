@@ -43,10 +43,11 @@ export function ProfessionalProfile({ profile, reload }) {
         Manage your name, photo and contact details in your{" "}
         <ProfileLink dirty={dirty} href="/profile">personal profile</ProfileLink>.
       </p>
-      <p className="mb-5 text-sm text-muted-foreground">Application status — <strong>{reviewLabel(profile.reviewStatus)}</strong>. {profile.reviewReason}
+      <p className="mb-5 rounded-lg bg-secondary p-3 text-sm">Application status — <strong>{reviewLabel(profile.reviewStatus)}</strong>. {profile.reviewReason}
         {profile.verified && profile.reviewStatus !== "approved" && " Your previously approved listing remains active."}</p>
       <form onSubmit={submit} onChange={() => setDirty(true)}>
         <fieldset disabled={busy} className="min-w-0 space-y-5">
+          <h2 className="text-lg font-semibold">Qualifications and practice</h2>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="grid min-w-0 gap-2 text-sm font-medium">Department
               <select key={current?.slug ?? ""} required name="departmentSlug" defaultValue={current?.slug ?? ""}

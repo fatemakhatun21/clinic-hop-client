@@ -8,10 +8,10 @@ export function Prescriptions({ items, role, id }) {
   if (!items?.length) return null;
   return (
     <section className="space-y-3 border-t border-border pt-4 text-sm">
-      <h3 className="font-semibold">Prescription</h3>
+      <h3 className="text-base font-semibold">Prescription <span className="text-sm font-normal text-muted-foreground">· {items.length} {items.length === 1 ? "version" : "versions"}</span></h3>
       {items.slice().reverse().map(({ version, issuedAt, text, reason }, index) => (
-        <details key={version} open={index === 0} className="rounded-xl border border-border px-4 py-3">
-          <summary className="cursor-pointer font-medium">
+        <details key={version} open={index === 0} className="rounded-xl border border-border px-4 py-3 open:border-primary/40 open:bg-background">
+          <summary className="min-h-11 cursor-pointer font-semibold">
             <span className={index ? "text-muted-foreground" : "text-primary"}>
               {index ? "Previous" : "Current"} · v{version}
             </span>
