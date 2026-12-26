@@ -3,11 +3,12 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { authenticatedFetch } from "@/lib/authenticated-fetch";
 
-export function GuidedChat({ scenario, locale, topics, t, deny, guide }) {
+export function GuidedChat({ scenario, locale, topics, t, deny, guide, gemini }) {
   const [turns, setTurns] = useState([]);
   const active = useRef(null);
   const log = useRef(null);
   const last = turns.at(-1);
+  const followUp = topics.find(item => item.id === last?.next);
   useEffect(() => () => active.current?.abort(), []);
   useEffect(() => { log.current.scrollTop = log.current.scrollHeight; }, [turns]);
 
@@ -27,14 +28,18 @@ export function GuidedChat({ scenario, locale, topics, t, deny, guide }) {
     try {
       const res = await authenticatedFetch(guide ? "/api/assistant/guide/chat" : "/api/assistant/chat", {
         method: "POST", signal: controller.signal, headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ scenario: scenario.id, topic: topic.id, locale, accepted: true }),
+        body: JSON.stringify({ scenario: scenario.id, topic: topic.id, locale, accepted: true,
+          ...(gemini && { previous: previous.filter(turn => turn.text).slice(-3).map(turn => turn.topic.id) }),
+        }),
       });
       if (controller.signal.aborted) return;
       if ([401, 403].includes(res.status)) return deny();
       if (!res.ok) turn.error = res.status === 429 ? t.limit : res.status === 504 ? t.timeout : t.unavailable;
       else {
         const result = await res.json();
+        if (gemini && result.model !== "gemini") throw new Error();
         turn.text = result.text;
+        if (gemini) turn.next = result.next;
         if (guide) turn.source = result.model ? t.model : t.authored;
       }
     } catch {
@@ -69,7 +74,10 @@ export function GuidedChat({ scenario, locale, topics, t, deny, guide }) {
     </div>
     <fieldset className="min-w-0 border-t pt-4">
       <legend className="pr-3 text-sm font-semibold">{t.topics}</legend>
-      <div className="flex flex-wrap gap-2">{topics.map(topic =>
+      <div className="flex flex-wrap gap-2">
+        {followUp && <Button variant="default" className="h-auto max-w-full py-2 text-left whitespace-normal"
+          onClick={() => ask(followUp)}>{t.followUp} · {followUp.label[locale]}</Button>}
+        {topics.filter(item => item !== followUp).map(topic =>
         <Button variant="outline" className="h-auto max-w-full py-2 text-left whitespace-normal" key={topic.id}
           disabled={!!last?.loading} onClick={() => ask(topic)}>{topic.label[locale]}</Button>)}</div>
     </fieldset>

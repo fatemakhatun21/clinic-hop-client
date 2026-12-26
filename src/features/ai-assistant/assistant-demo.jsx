@@ -41,7 +41,7 @@ function Evaluator({ locale, t: base, patient }) {
   const [version, setVersion] = useState(0);
   const [accepted, setAccepted] = useState(false);
   const [selection, setSelection] = useState(0);
-  const t = catalog?.guide ? { ...base, ...base.guide } : base;
+  const t = catalog?.guide ? { ...base, ...base.guide, ...(catalog.gemini ? base.gemini : {}) } : base;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -78,7 +78,7 @@ function Evaluator({ locale, t: base, patient }) {
         <Button key={item.id} variant={selection === i ? "default" : "outline"} aria-pressed={selection === i}
           onClick={() => setSelection(i)}>{item.title[locale]}</Button>)}</div>
     </fieldset>
-    <GuidedChat key={scenario.id + locale} {...{ scenario, locale, t }} topics={catalog.topics} guide={catalog.guide}
+    <GuidedChat key={scenario.id + locale} {...{ scenario, locale, t }} topics={catalog.topics} guide={catalog.guide} gemini={catalog.gemini}
       deny={() => setCatalog("restricted")} />
     <DepartmentMatches key={scenario.id} department={scenario.department} t={t} locale={locale} />
   </>;
